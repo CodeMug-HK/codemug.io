@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Baby Feeding Log</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,900;1,9..144,500&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#fbf6f0;
+    --card:#ffffff;
+    --ink:#3a2e2a;
+    --muted:#8a7a72;
+    --line:#efe3d8;
+    --bf:#e8826b;        /* breastfeeding - warm coral */
+    --bf-soft:#fceae5;
+    --bottle:#6ba292;    /* bottle - sage */
+    --bottle-soft:#e6f1ec;
+    --pee:#e3b341;       /* pee - amber */
+    --pee-soft:#fbf2d8;
+    --poop:#a4794f;      /* poop - clay */
+    --poop-soft:#f1e6d8;
+    --shadow:0 1px 2px rgba(58,46,42,.04),0 8px 24px rgba(58,46,42,.06);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    background:
+      radial-gradient(1200px 600px at 80% -10%, #fdeee6 0%, transparent 60%),
+      radial-gradient(900px 500px at -10% 10%, #eef3ef 0%, transparent 55%),
+      var(--bg);
+    color:var(--ink);
+    font-family:'Nunito',sans-serif;
+    line-height:1.5;
+    padding:32px 18px 80px;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:920px;margin:0 auto}
+
+  header{margin-bottom:28px}
+  .eyebrow{font-size:13px;letter-spacing:.18em;text-transform:uppercase;color:var(--bf);font-weight:800}
+  h1{font-family:'Fraunces',serif;font-weight:900;font-size:clamp(34px,6vw,52px);line-height:1.02;margin:6px 0 8px;letter-spacing:-.01em}
+  h1 em{font-style:italic;font-weight:500;color:var(--bf)}
+  .sub{color:var(--muted);font-size:15px;max-width:560px}
+
+  /* overall totals */
+  .totals{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin:26px 0 14px}
+  .tcard{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 18px;box-shadow:var(--shadow)}
+  .tcard .k{font-size:12px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);font-weight:700}
+  .tcard .v{font-family:'Fraunces',serif;font-size:30px;font-weight:600;margin-top:2px}
+  .tcard .v small{font-size:14px;color:var(--muted);font-weight:400;font-family:'Nunito'}
+
+  /* legend */
+  .legend{display:flex;flex-wrap:wrap;gap:8px 16px;margin:18px 2px 6px;font-size:13px;color:var(--muted);font-weight:600}
+  .legend span{display:inline-flex;align-items:center;gap:6px}
+  .dot{width:11px;height:11px;border-radius:50%;display:inline-block}
+
+  /* day card */
+  .day{background:var(--card);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);margin-top:20px;overflow:hidden}
+  .day-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:20px 22px 14px;cursor:pointer;flex-wrap:wrap}
+  .day-date{font-family:'Fraunces',serif;font-size:24px;font-weight:600}
+  .day-date span{font-size:14px;color:var(--muted);font-family:'Nunito';font-weight:600;margin-left:8px}
+  .day-chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{font-size:12.5px;font-weight:800;padding:5px 11px;border-radius:999px;display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+  .chip.bf{background:var(--bf-soft);color:#b14a35}
+  .chip.bottle{background:var(--bottle-soft);color:#3f6f60}
+  .chip.pee{background:var(--pee-soft);color:#9a7411}
+  .chip.poop{background:var(--poop-soft);color:#7d5631}
+
+  /* day stats row */
+  .day-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:0;border-top:1px solid var(--line);background:#fdfaf6}
+  .stat{padding:14px 18px;border-right:1px solid var(--line)}
+  .stat:last-child{border-right:none}
+  .stat .sk{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:800}
+  .stat .sv{font-family:'Fraunces',serif;font-size:21px;font-weight:600;margin-top:1px}
+  .stat .sv small{font-family:'Nunito';font-size:12px;color:var(--muted);font-weight:600}
+
+  /* timeline */
+  .tl{padding:8px 22px 20px;display:none}
+  .tl.open{display:block}
+  .row{display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px dashed var(--line)}
+  .row:last-child{border-bottom:none}
+  .row .time{font-variant-numeric:tabular-nums;font-weight:800;font-size:14.5px;min-width:118px;color:var(--ink)}
+  .row .bar{flex:1;height:8px;background:#f3ece4;border-radius:999px;position:relative;overflow:hidden;min-width:40px}
+  .row .bar i{position:absolute;left:0;top:0;bottom:0;border-radius:999px;background:var(--bf)}
+  .row .meta{font-size:13.5px;color:var(--muted);font-weight:700;min-width:64px;text-align:right}
+  .row .tag{font-size:11px;font-weight:800;padding:3px 9px;border-radius:999px;text-transform:uppercase;letter-spacing:.04em}
+  .row .tag.bf{background:var(--bf-soft);color:#b14a35}
+  .row .tag.bottle{background:var(--bottle-soft);color:#3f6f60}
+  .row.diaper .time{color:var(--muted);font-weight:700;font-style:italic}
+  .row .dlabel{font-weight:800;font-size:14px}
+  .row .dlabel.pee{color:#9a7411}
+  .row .dlabel.poop{color:#7d5631}
+
+  .toggle{font-size:13px;color:var(--bf);font-weight:800;border:none;background:none;cursor:pointer;padding:0}
+  .foot{margin-top:34px;text-align:center;color:var(--muted);font-size:12.5px;line-height:1.7}
+  .controls{display:flex;justify-content:flex-end;margin-top:10px}
+  .controls button{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:8px 16px;font-family:'Nunito';font-weight:800;font-size:13px;color:var(--ink);cursor:pointer;box-shadow:var(--shadow)}
+  @media(max-width:540px){
+    .row .meta{min-width:48px}
+    .row .time{min-width:104px;font-size:13.5px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Daily Feeding & Diaper Tracker</div>
+    <h1>Baby's <em>nourishment</em> log</h1>
+    <p class="sub">Every breastfeeding session, bottle feed, and diaper change — with a summary for each day. Tap a day to expand the full timeline.</p>
+  </header>
+
+  <div class="totals" id="totals"></div>
+
+  <div class="legend">
+    <span><i class="dot" style="background:var(--bf)"></i>Breastfeeding</span>
+    <span><i class="dot" style="background:var(--bottle)"></i>Bottle</span>
+    <span><i class="dot" style="background:var(--pee)"></i>Pee</span>
+    <span><i class="dot" style="background:var(--poop)"></i>Poop</span>
+  </div>
+
+  <div class="controls"><button id="toggleAll">Expand all days</button></div>
+
+  <div id="days"></div>
+
+  <p class="foot">
+    Breastfeeding minutes are calculated from each session's start–end time.<br>
+    Diaper times shown with “~” are approximate (logged without an exact time, placed after the previous feed).<br>
+    Sessions crossing midnight are counted on the day they started.
+  </p>
+</div>
+
+<script>
+/* ---------- DATA ----------
+   bf:     {d, s, e}            breastfeeding session
+   bottle: {d, s, ml}          bottle feed
+   diaper: {d, pee?, poop?, after}  diaper count, "after" = preceding feed time for ordering
+*/
+const log = [
+  // 31 May
+  {d:'2025-05-31', s:'14:37', e:'14:54'},
+  {d:'2025-05-31', s:'15:45', e:'15:47'},
+  {d:'2025-05-31', s:'15:48', e:'15:58'},
+  {d:'2025-05-31', s:'16:15', e:'16:25'},
+  {d:'2025-05-31', s:'17:00', e:'17:13'},
+  {d:'2025-05-31', s:'19:30', e:'19:34'},
+  {d:'2025-05-31', s:'19:51', e:'20:00'},
+  {d:'2025-05-31', s:'21:20', e:'21:25'},
+  {d:'2025-05-31', pee:2, poop:2, after:'21:25'},
+  {d:'2025-05-31', s:'21:42', e:'21:49'},
+  {d:'2025-05-31', s:'23:45', e:'00:00'},
+
+  // 1 June
+  {d:'2025-06-01', s:'01:47', e:'01:57'},
+  {d:'2025-06-01', s:'03:31', e:'03:44'},
+  {d:'2025-06-01', s:'05:00', e:'05:10'},
+  {d:'2025-06-01', s:'05:20', e:'05:59'},
+  {d:'2025-06-01', s:'06:36', e:'06:43'},
+  {d:'2025-06-01', pee:2, after:'06:43'},
+  {d:'2025-06-01', s:'07:17', e:'07:28'},
+  {d:'2025-06-01', s:'09:16', e:'09:30'},
+  {d:'2025-06-01', s:'09:51', e:'10:05'},
+  {d:'2025-06-01', s:'11:45', e:'12:52'},
+  {d:'2025-06-01', pee:1, after:'12:52'},
+  {d:'2025-06-01', s:'14:45', ml:60},
+  {d:'2025-06-01', s:'19:04', e:'19:15'},
+  {d:'2025-06-01', s:'19:26', e:'19:34'},
+  {d:'2025-06-01', s:'19:43', e:'19:55'},
+  {d:'2025-06-01', s:'22:20', e:'22:27'},
+  {d:'2025-06-01', poop:1, pee:1, after:'22:27'},
+  {d:'2025-06-01', poop:1, after:'22:27'},
+  {d:'2025-06-01', s:'22:45', e:'22:54'},
+  {d:'2025-06-01', poop:1, after:'22:54'},
+
+  // 2 June
+  {d:'2025-06-02', s:'00:44', e:'00:55'},
+  {d:'2025-06-02', s:'01:02', e:'01:10'},
+  {d:'2025-06-02', s:'02:01', e:'02:18'},
+  {d:'2025-06-02', s:'04:42', e:'04:54'},
+  {d:'2025-06-02', s:'05:06', e:'05:09'},
+  {d:'2025-06-02', s:'05:13', e:'05:20'},
+  {d:'2025-06-02', s:'06:27', e:'06:34'},
+  {d:'2025-06-02', pee:1, poop:1, after:'06:34'},
+  {d:'2025-06-02', s:'06:43', e:'06:54'},
+  {d:'2025-06-02', pee:1, after:'06:54'},
+  {d:'2025-06-02', s:'07:52', e:'08:05'},
+  {d:'2025-06-02', s:'08:36', e:'08:59'},
+  {d:'2025-06-02', s:'10:09', e:'10:21'},
+  {d:'2025-06-02', pee:1, after:'10:21'},
+  {d:'2025-06-02', s:'12:00', e:'12:17'},
+  {d:'2025-06-02', s:'12:39', e:'12:51'},
+  {d:'2025-06-02', pee:1, after:'12:51'},
+  {d:'2025-06-02', s:'13:33', e:'13:35'},
+  {d:'2025-06-02', s:'14:08', e:'14:20'},
+  {d:'2025-06-02', poop:1, after:'14:20'},
+  {d:'2025-06-02', s:'20:00', e:'20:10'},
+  {d:'2025-06-02', s:'20:40', e:'20:50'},
+  {d:'2025-06-02', s:'21:35', e:'21:45'},
+  {d:'2025-06-02', pee:1, after:'21:45'},
+  {d:'2025-06-02', pee:1, poop:1, after:'21:45'},
+  {d:'2025-06-02', s:'23:03', e:'23:09'},
+
+  // 3 June
+  {d:'2025-06-03', s:'00:54', e:'01:02'},
+  {d:'2025-06-03', s:'02:26', e:'02:38'},
+  {d:'2025-06-03', s:'04:17', e:'04:23'},
+  {d:'2025-06-03', s:'04:34', e:'04:38'},
+  {d:'2025-06-03', s:'05:20', e:'05:29'},
+  {d:'2025-06-03', s:'05:53', e:'05:58'},
+  {d:'2025-06-03', s:'06:24', e:'06:28'},
+  {d:'2025-06-03', pee:1, poop:1, after:'06:28'},
+  {d:'2025-06-03', s:'07:21', e:'07:29'},
+  {d:'2025-06-03', s:'07:31', e:'07:38'},
+  {d:'2025-06-03', pee:1, after:'07:38'},
+  {d:'2025-06-03', s:'08:53', e:'09:00'},
+  {d:'2025-06-03', s:'09:12', e:'09:20'},
+  {d:'2025-06-03', pee:2, after:'09:20'},
+  {d:'2025-06-03', s:'10:39', e:'11:14'},
+  {d:'2025-06-03', s:'11:24', e:'12:45'},
+  {d:'2025-06-03', s:'13:15', e:'13:25'},
+  {d:'2025-06-03', s:'14:15', e:'14:25'},
+  {d:'2025-06-03', pee:1, after:'14:25'},
+  {d:'2025-06-03', s:'14:30', e:'14:37'},
+  {d:'2025-06-03', s:'15:04', e:'15:09'},
+  {d:'2025-06-03', pee:3, after:'15:09'},
+  {d:'2025-06-03', s:'16:00', e:'16:10'},
+  {d:'2025-06-03', s:'17:20', e:'17:30'},
+  {d:'2025-06-03', s:'20:06', e:'20:27'},
+  {d:'2025-06-03', poop:1, after:'20:27'},
+  {d:'2025-06-03', s:'22:30', e:'22:32'},
+  {d:'2025-06-03', s:'23:12', e:'23:21'},
+  {d:'2025-06-03', s:'23:24', e:'23:34'},
+
+  // 4 June
+  {d:'2025-06-04', s:'02:02', e:'02:10'},
+  {d:'2025-06-04', s:'02:43', e:'02:47'},
+  {d:'2025-06-04', s:'02:51', e:'03:00'},
+  {d:'2025-06-04', s:'04:22', e:'04:27'},
+  {d:'2025-06-04', pee:1, after:'04:27'},
+  {d:'2025-06-04', s:'04:27', e:'04:48'},
+  {d:'2025-06-04', s:'05:55', e:'06:04'},
+  {d:'2025-06-04', s:'06:45', e:'06:50'},
+  {d:'2025-06-04', poop:1, after:'06:50'},
+  {d:'2025-06-04', s:'07:15', e:'07:20'},
+  {d:'2025-06-04', s:'07:28', e:'07:38'},
+  {d:'2025-06-04', s:'08:54', e:'09:02'},
+  {d:'2025-06-04', poop:1, after:'09:02'},
+  {d:'2025-06-04', s:'10:11', e:'10:25'},
+  {d:'2025-06-04', pee:1, after:'10:25'},
+  {d:'2025-06-04', s:'11:28', e:'11:38'},
+  {d:'2025-06-04', s:'12:30', e:'12:40'},
+  {d:'2025-06-04', s:'13:28', e:'13:37'},
+  {d:'2025-06-04', s:'14:00', e:'14:05'},
+  {d:'2025-06-04', pee:1, poop:1, after:'14:05'},
+  {d:'2025-06-04', s:'17:30', ml:80},
+  {d:'2025-06-04', s:'20:08', e:'20:13'},
+  {d:'2025-06-04', s:'20:18', e:'20:28'},
+  {d:'2025-06-04', poop:1, pee:1, after:'20:28'},
+  {d:'2025-06-04', s:'22:22', e:'22:39'},
+  {d:'2025-06-04', s:'23:52', e:'00:11'},
+
+  // 5 June
+  {d:'2025-06-05', s:'00:25', e:'00:30'},
+  {d:'2025-06-05', s:'00:41', e:'00:49'},
+  {d:'2025-06-05', s:'01:13', e:'01:17'},
+  {d:'2025-06-05', s:'01:24', e:'01:28'},
+];
+
+/* ---------- HELPERS ---------- */
+const toMin = t => { const [h,m] = t.split(':').map(Number); return h*60+m; };
+const dur = (s,e) => { let d = toMin(e)-toMin(s); if(d<0) d+=1440; return d; };
+const fmtDur = m => { const h=Math.floor(m/60), mm=m%60; return h? `${h}h ${mm}m` : `${mm} min`; };
+const fmtDate = iso => {
+  const dt = new Date(iso+'T00:00:00');
+  return dt.toLocaleDateString('en-GB',{weekday:'long', day:'numeric', month:'long'});
+};
+
+/* group by day, preserving order */
+const days = [];
+const idx = {};
+log.forEach(r=>{
+  if(!(r.d in idx)){ idx[r.d]=days.length; days.push({date:r.d, items:[]}); }
+  days[idx[r.d]].items.push(r);
+});
+
+/* ---------- RENDER ---------- */
+let G = {bf:0, bfMin:0, bottle:0, ml:0, pee:0, poop:0};
+
+const daysEl = document.getElementById('days');
+
+days.forEach((day, di)=>{
+  let bf=0, bfMin=0, bottle=0, ml=0, pee=0, poop=0;
+  let firstFeed=null, lastFeed=null, gaps=[], prevFeedEnd=null;
+
+  day.items.forEach(r=>{
+    if(r.e!==undefined){ // breastfeeding
+      bf++; bfMin+=dur(r.s,r.e);
+      if(firstFeed===null) firstFeed=r.s; lastFeed=r.s;
+    } else if(r.ml!==undefined){ // bottle
+      bottle++; ml+=r.ml;
+      if(firstFeed===null) firstFeed=r.s; lastFeed=r.s;
+    } else { // diaper
+      pee+=r.pee||0; poop+=r.poop||0;
+    }
+  });
+
+  // longest gap between consecutive feed start times
+  const feedStarts = day.items.filter(r=>r.s!==undefined).map(r=>toMin(r.s));
+  let longestGap=0;
+  for(let i=1;i<feedStarts.length;i++){ longestGap=Math.max(longestGap, feedStarts[i]-feedStarts[i-1]); }
+
+  G.bf+=bf; G.bfMin+=bfMin; G.bottle+=bottle; G.ml+=ml; G.pee+=pee; G.poop+=poop;
+
+  // build timeline rows
+  const maxSession = Math.max(...day.items.filter(r=>r.e!==undefined).map(r=>dur(r.s,r.e)), 1);
+  let rows='';
+  day.items.forEach(r=>{
+    if(r.e!==undefined){
+      const m=dur(r.s,r.e);
+      const w=Math.max(8, Math.round(m/maxSession*100));
+      rows+=`<div class="row">
+        <span class="time">${r.s} – ${r.e}</span>
+        <span class="bar"><i style="width:${w}%"></i></span>
+        <span class="meta">${m} min</span>
+        <span class="tag bf">Breast</span>
+      </div>`;
+    } else if(r.ml!==undefined){
+      rows+=`<div class="row">
+        <span class="time">${r.s}</span>
+        <span class="bar"><i style="width:${Math.min(100,r.ml)}%;background:var(--bottle)"></i></span>
+        <span class="meta">${r.ml} ml</span>
+        <span class="tag bottle">Bottle</span>
+      </div>`;
+    } else {
+      const parts=[];
+      if(r.pee) parts.push(`<span class="dlabel pee">💧 ${r.pee} pee</span>`);
+      if(r.poop) parts.push(`<span class="dlabel poop">💩 ${r.poop} poop</span>`);
+      rows+=`<div class="row diaper">
+        <span class="time">~ ${r.after}</span>
+        <span style="flex:1;display:flex;gap:14px">${parts.join('')}</span>
+      </div>`;
+    }
+  });
+
+  const chips=`
+    <span class="chip bf">🤱 ${bf} feeds · ${fmtDur(bfMin)}</span>
+    ${bottle?`<span class="chip bottle">🍼 ${bottle} · ${ml} ml</span>`:''}
+    <span class="chip pee">💧 ${pee}</span>
+    <span class="chip poop">💩 ${poop}</span>`;
+
+  const isToday = di===0; // newest first after we reverse? we render in order, expand last day by default below
+  const card=document.createElement('div');
+  card.className='day';
+  card.innerHTML=`
+    <div class="day-head">
+      <div class="day-date">${fmtDate(day.date)} <span>${day.date.replace('2025-','')}</span></div>
+      <div class="day-chips">${chips}</div>
+    </div>
+    <div class="day-stats">
+      <div class="stat"><div class="sk">Breast time</div><div class="sv">${fmtDur(bfMin)}</div></div>
+      <div class="stat"><div class="sk">Sessions</div><div class="sv">${bf+bottle} <small>${bottle?`(${bf}+${bottle}🍼)`:''}</small></div></div>
+      <div class="stat"><div class="sk">Avg / feed</div><div class="sv">${bf?Math.round(bfMin/bf):0} <small>min</small></div></div>
+      <div class="stat"><div class="sk">Longest gap</div><div class="sv">${fmtDur(longestGap)}</div></div>
+      <div class="stat"><div class="sk">Diapers</div><div class="sv">${pee+poop} <small>${pee}💧 ${poop}💩</small></div></div>
+    </div>
+    <div class="tl">${rows}</div>`;
+  card.querySelector('.day-head').addEventListener('click',()=>{
+    card.querySelector('.tl').classList.toggle('open');
+  });
+  daysEl.appendChild(card);
+});
+
+/* overall totals */
+const nDays = days.length;
+document.getElementById('totals').innerHTML=`
+  <div class="tcard"><div class="k">Days logged</div><div class="v">${nDays}</div></div>
+  <div class="tcard"><div class="k">Total feeds</div><div class="v">${G.bf+G.bottle} <small>${G.bf}🤱 ${G.bottle}🍼</small></div></div>
+  <div class="tcard"><div class="k">Total breast time</div><div class="v">${Math.floor(G.bfMin/60)}h ${G.bfMin%60}m</div></div>
+  <div class="tcard"><div class="k">Bottle milk</div><div class="v">${G.ml} <small>ml</small></div></div>
+  <div class="tcard"><div class="k">Total pees</div><div class="v">${G.pee}</div></div>
+  <div class="tcard"><div class="k">Total poops</div><div class="v">${G.poop}</div></div>`;
+
+/* open the most recent day by default */
+const allTl=document.querySelectorAll('.tl');
+if(allTl.length) allTl[allTl.length-1].classList.add('open');
+
+/* expand/collapse all */
+let expanded=false;
+document.getElementById('toggleAll').addEventListener('click',function(){
+  expanded=!expanded;
+  document.querySelectorAll('.tl').forEach(t=>t.classList.toggle('open',expanded));
+  this.textContent=expanded?'Collapse all days':'Expand all days';
+});
+</script>
+</body>
+</html>
