@@ -94,6 +94,40 @@
   .row .dlabel.poop{color:#7d5631}
 
   .toggle{font-size:13px;color:var(--bf);font-weight:800;border:none;background:none;cursor:pointer;padding:0}
+  /* pattern section */
+  .pattern{background:var(--card);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);padding:24px 22px 26px;margin-top:24px}
+  .pattern h2{font-family:'Fraunces',serif;font-weight:600;font-size:23px;margin-bottom:2px}
+  .pattern .ph-sub{color:var(--muted);font-size:13.5px;margin-bottom:18px}
+  .pattern-grid{display:grid;grid-template-columns:minmax(220px,1fr) minmax(280px,1.4fr);gap:28px;align-items:center}
+  @media(max-width:680px){.pattern-grid{grid-template-columns:1fr;gap:30px}}
+  .clock-wrap{display:flex;flex-direction:column;align-items:center;gap:10px}
+  .clock svg{width:100%;max-width:280px;height:auto;overflow:visible}
+  .clock-cap{font-size:12.5px;color:var(--muted);font-weight:700;text-align:center}
+  /* day x hour grid */
+  .hgrid{width:100%;overflow-x:auto}
+  .hgrid table{border-collapse:separate;border-spacing:3px;margin:0 auto}
+  .hgrid td,.hgrid th{font-size:10.5px;font-weight:700;color:var(--muted);text-align:center}
+  .hgrid th.hr{font-variant-numeric:tabular-nums;padding-bottom:2px}
+  .hgrid td.dlab{text-align:right;padding-right:6px;color:var(--ink);white-space:nowrap;font-weight:800;font-size:11px}
+  .cell{width:15px;height:15px;border-radius:4px;background:#f3ece4}
+  .scale{display:flex;align-items:center;gap:7px;font-size:11.5px;color:var(--muted);font-weight:700;margin-top:12px;justify-content:flex-end}
+  .scale i{width:15px;height:15px;border-radius:4px;display:inline-block}
+  .insight{margin-top:18px;font-size:13.5px;color:var(--ink);background:var(--bf-soft);border-radius:14px;padding:12px 16px;line-height:1.55}
+  .insight b{color:#b14a35}
+  /* rest planner */
+  .rest{margin-top:16px;border:1px solid var(--line);border-radius:16px;padding:18px 18px 16px;background:#fdfaf6}
+  .rest h3{font-family:'Fraunces',serif;font-weight:600;font-size:18px;display:flex;align-items:center;gap:8px}
+  .rest .lead{font-size:14px;color:var(--ink);margin:8px 0 14px;line-height:1.55}
+  .rest .lead b{color:#3f6f60}
+  .restbars{display:flex;flex-direction:column;gap:7px}
+  .rb{display:flex;align-items:center;gap:10px;font-size:12.5px}
+  .rb .rh{min-width:70px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--ink)}
+  .rb .rbar{flex:1;height:18px;background:#f3ece4;border-radius:6px;overflow:hidden}
+  .rb .rbar i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#7fb3a2,#6ba292)}
+  .rb.top .rbar i{background:linear-gradient(90deg,#6ba292,#3f6f60)}
+  .rb .rv{min-width:96px;text-align:right;font-weight:700;color:var(--muted)}
+  .rb.top .rv{color:#3f6f60}
+  .rest .warn{margin-top:13px;font-size:12.5px;color:#9a7411;background:var(--pee-soft);border-radius:11px;padding:9px 13px;line-height:1.5}
   .foot{margin-top:34px;text-align:center;color:var(--muted);font-size:12.5px;line-height:1.7}
   .controls{display:flex;justify-content:flex-end;margin-top:10px}
   .controls button{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:8px 16px;font-family:'Nunito';font-weight:800;font-size:13px;color:var(--ink);cursor:pointer;box-shadow:var(--shadow)}
@@ -118,6 +152,25 @@
     <span><i class="dot" style="background:var(--bottle)"></i>Bottle</span>
     <span><i class="dot" style="background:var(--pee)"></i>Pee</span>
     <span><i class="dot" style="background:var(--poop)"></i>Poop</span>
+  </div>
+
+  <div class="pattern">
+    <h2>When does he feed?</h2>
+    <div class="ph-sub">Feed density across the 24-hour clock, and the same pattern day by day. Darker = more feeds.</div>
+    <div class="pattern-grid">
+      <div class="clock-wrap">
+        <div class="clock" id="clock"></div>
+        <div class="clock-cap">Each wedge = one hour · all days combined</div>
+      </div>
+      <div>
+        <div class="hgrid" id="hgrid"></div>
+        <div class="scale">Fewer
+          <i style="background:#f3ece4"></i><i style="background:#f7d9cf"></i><i style="background:#efa893"></i><i style="background:#e8826b"></i><i style="background:#c95138"></i>
+          More</div>
+      </div>
+    </div>
+    <div class="insight" id="insight"></div>
+    <div class="rest" id="rest"></div>
   </div>
 
   <div class="controls"><button id="toggleAll">Expand all days</button></div>
@@ -385,7 +438,108 @@ document.getElementById('totals').innerHTML=`
 const allTl=document.querySelectorAll('.tl');
 if(allTl.length) allTl[allTl.length-1].classList.add('open');
 
-/* expand/collapse all */
+/* ---------- PATTERN: clock + day×hour heatmap ---------- */
+(function(){
+  const dayOrder = days.map(d=>d.date);
+  // hourCount[day][hour] = feeds that hour ; agg[hour] = total
+  const agg = Array(24).fill(0);
+  const grid = {};
+  dayOrder.forEach(d=>grid[d]=Array(24).fill(0));
+  log.forEach(r=>{
+    if(r.s!==undefined){
+      const h = Math.floor(toMin(r.s)/60);
+      agg[h]++; grid[r.d][h]++;
+    }
+  });
+  const maxAgg = Math.max(...agg, 1);
+  const maxCell = Math.max(...dayOrder.flatMap(d=>grid[d]), 1);
+
+  // color ramp
+  const ramp = ['#f3ece4','#f7d9cf','#efa893','#e8826b','#c95138'];
+  const shade = (v,max)=> v===0 ? ramp[0] : ramp[Math.min(ramp.length-1, 1+Math.floor((v-0.001)/max*(ramp.length-1)))];
+
+  /* --- radial clock (24 wedges, 0 at top, clockwise) --- */
+  const cx=140, cy=140, rOut=120, rIn=52;
+  const wedge=(h)=>{
+    const a0=(h/24)*2*Math.PI - Math.PI/2;
+    const a1=((h+1)/24)*2*Math.PI - Math.PI/2;
+    const p=(r,a)=>[cx+r*Math.cos(a), cy+r*Math.sin(a)];
+    const [x0,y0]=p(rOut,a0),[x1,y1]=p(rOut,a1),[x2,y2]=p(rIn,a1),[x3,y3]=p(rIn,a0);
+    return `M${x0} ${y0} A${rOut} ${rOut} 0 0 1 ${x1} ${y1} L${x2} ${y2} A${rIn} ${rIn} 0 0 0 ${x3} ${y3} Z`;
+  };
+  let svg=`<svg viewBox="0 0 280 280" xmlns="http://www.w3.org/2000/svg">`;
+  for(let h=0;h<24;h++){
+    svg+=`<path d="${wedge(h)}" fill="${shade(agg[h],maxAgg)}" stroke="#fff" stroke-width="1.5"><title>${String(h).padStart(2,"0")}:00 — ${agg[h]} feeds</title></path>`;
+  }
+  // hour ticks at 0,6,12,18
+  [0,6,12,18].forEach(h=>{
+    const a=(h/24)*2*Math.PI - Math.PI/2;
+    const lr=rOut+14;
+    const x=cx+lr*Math.cos(a), y=cy+lr*Math.sin(a);
+    svg+=`<text x="${x}" y="${y+4}" text-anchor="middle" font-family="Nunito" font-size="13" font-weight="800" fill="#8a7a72">${String(h).padStart(2,"0")}</text>`;
+  });
+  svg+=`<text x="${cx}" y="${cy-4}" text-anchor="middle" font-family="Fraunces" font-size="30" font-weight="600" fill="#3a2e2a">${log.filter(r=>r.s!==undefined).length}</text>`;
+  svg+=`<text x="${cx}" y="${cy+15}" text-anchor="middle" font-family="Nunito" font-size="11" font-weight="700" fill="#8a7a72">feeds</text>`;
+  svg+=`</svg>`;
+  document.getElementById('clock').innerHTML=svg;
+
+  /* --- day × hour grid --- */
+  let head='<tr><th></th>';
+  for(let h=0;h<24;h++) head += `<th class="hr">${h%6===0?String(h).padStart(2,"0"):"·"}</th>`;
+  head+='</tr>';
+  let body='';
+  dayOrder.forEach(d=>{
+    const label=new Date(d+'T00:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'});
+    body+=`<tr><td class="dlab">${label}</td>`;
+    for(let h=0;h<24;h++){
+      const v=grid[d][h];
+      body+=`<td><div class="cell" style="background:${shade(v,maxCell)}" title="${label} ${String(h).padStart(2,"0")}:00 — ${v} feeds"></div></td>`;
+    }
+    body+='</tr>';
+  });
+  document.getElementById('hgrid').innerHTML=`<table>${head}${body}</table>`;
+
+  /* --- auto insight: busiest hours + quietest daytime hour --- */
+  const peak = agg.map((c,h)=>({h,c})).sort((a,b)=>b.c-a.c).slice(0,3).map(x=>String(x.h).padStart(2,"0")+":00");
+  document.getElementById('insight').innerHTML =
+    `The two dark bands — <b>evenings (~19:00–23:00)</b> and the <b>pre-dawn stretch (~04:00–07:00)</b> — are his cluster-feeding windows, repeating night after night. Busiest hours overall: <b>${peak.join(', ')}</b>. The single lull is around 18:00, the calm before the evening cluster.`;
+
+  /* --- REST PLANNER: longest free windows by start hour --- */
+  const di2 = {}; dayOrder.forEach((d,i)=>di2[d]=i);
+  let feeds2=[];
+  log.forEach(r=>{ if(r.s!==undefined){
+    const startAbs=di2[r.d]*1440+toMin(r.s);
+    const endAbs=startAbs+(r.e!==undefined?dur(r.s,r.e):3);
+    feeds2.push({e:r.e!==undefined?r.e:r.s, startAbs, endAbs, endHour:Math.floor((endAbs%1440)/60)});
+  }});
+  feeds2.sort((a,b)=>a.startAbs-b.startAbs);
+  const byHour={};
+  for(let i=1;i<feeds2.length;i++){
+    const g=feeds2[i].startAbs-feeds2[i-1].endAbs;
+    if(g<=0) continue;
+    const h=feeds2[i-1].endHour;
+    (byHour[h]=byHour[h]||[]).push(g);
+  }
+  const fmtH=m=>{const h=Math.floor(m/60),mm=m%60;return h?`${h}h ${mm}m`:`${mm}m`;};
+  const rows=Object.keys(byHour).map(Number).map(h=>{
+    const a=byHour[h]; const avg=a.reduce((x,y)=>x+y,0)/a.length;
+    return {h, avg, max:Math.max(...a), n:a.length};
+  }).filter(r=>r.n>=2).sort((a,b)=>b.avg-a.avg);
+  const maxAvg=Math.max(...rows.map(r=>r.avg));
+  const bars=rows.slice(0,6).map((r,i)=>`
+    <div class="rb ${i===0?'top':''}">
+      <span class="rh">after ${String(r.h).padStart(2,'0')}:00</span>
+      <span class="rbar"><i style="width:${Math.round(r.avg/maxAvg*100)}%"></i></span>
+      <span class="rv">~${fmtH(Math.round(r.avg))} avg</span>
+    </div>`).join('');
+  document.getElementById('rest').innerHTML=`
+    <h3>😴 Best windows for mum to rest</h3>
+    <p class="lead">His longest, most reliable break comes <b>right after his early-afternoon feed (around 2 pm)</b> — typically <b>2½ to 5+ hours</b> before he wants the next one. That's the prime nap window for Kate: feed, settle him, then sleep when he does.</p>
+    <div class="restbars">${bars}</div>
+    <p class="warn">⚠️ The hardest stretch is <b>pre-dawn (≈04:00–07:00)</b> — short, frequent cluster feeds with almost no gaps. If someone can cover a bottle there, that's where it protects Kate's sleep most.</p>`;
+
+})();
+
 let expanded=false;
 document.getElementById('toggleAll').addEventListener('click',function(){
   expanded=!expanded;
