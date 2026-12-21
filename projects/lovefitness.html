@@ -44,24 +44,30 @@ footer{max-width:800px;margin:0 auto;padding:2rem;text-align:center;font-size:0.
   .project-hero{padding:1.5rem 1.5rem 3rem}
 }
 </style>
+<link rel="stylesheet" href="../css/studio.css">
+<script type="module" src="../js/brew.js"></script>
 </head>
-<body>
+<body class="case-file">
+<script>document.documentElement.dataset.theme = localStorage.getItem("theme") || "light";</script>
 <a href="../index.html#work" class="back-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg> Back to All Projects</a>
-<div class="project-hero">
+<main class="project-hero">
+  <span class="study exhibit" data-model="lovefitness" aria-hidden="true"><img loading="lazy" src="../img/studio/lovefitness.webp" alt=""></span>
   <img class="project-hero-icon" src="../img/projects/lovefitness.png" alt="Love Fitness Mobile Application">
   <span class="category">Mobile App</span>
   <h1>Love Fitness Mobile Application</h1>
   <div class="tags"><span class="tag">Mobile App</span><span class="tag">Fitness</span><span class="tag">Flutter</span><span class="tag">Health</span></div>
   <p class="project-desc">Custom Flutter-based fitness application developed for the Rotary Club of City Northwest Hong Kong and TIN SHING DOJANG martial arts company. Delivers comprehensive health and wellness features with intuitive user experience design.</p>
   <div class="features">
+    <span class="study seal" data-model="check" aria-hidden="true"><img loading="lazy" src="../img/studio/check.webp" alt=""></span>
     <h2 class="section-title">Key Highlights</h2>
     <ul><li>Comprehensive fitness tracking features</li><li>Health and wellness monitoring</li><li>Intuitive mobile user experience</li><li>Cross-platform Android and iOS support</li><li>Built for Rotary Club and martial arts community</li><li>User-centered design approach</li></ul>
   </div>
   <div class="tech-stack">
+    <span class="study seal" data-model="layers" aria-hidden="true"><img loading="lazy" src="../img/studio/layers.webp" alt=""></span>
     <h2 class="section-title">Tech Stack</h2>
     <div class="tech-pills"><span class="tech-pill">Flutter</span><span class="tech-pill">Dart</span><span class="tech-pill">iOS</span><span class="tech-pill">Android</span></div>
   </div>
-</div>
-<footer>&copy; 2026 CodeMug Limited · Hong Kong</footer>
+</main>
+<footer><span class="study signoff" data-model="end" aria-hidden="true"><img loading="lazy" src="../img/studio/end.webp" alt=""></span>&copy; 2026 CodeMug Limited · Hong Kong</footer>
 </body>
 </html>

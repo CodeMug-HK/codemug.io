@@ -44,24 +44,30 @@ footer{max-width:800px;margin:0 auto;padding:2rem;text-align:center;font-size:0.
   .project-hero{padding:1.5rem 1.5rem 3rem}
 }
 </style>
+<link rel="stylesheet" href="../css/studio.css">
+<script type="module" src="../js/brew.js"></script>
 </head>
-<body>
+<body class="case-file">
+<script>document.documentElement.dataset.theme = localStorage.getItem("theme") || "light";</script>
 <a href="../index.html#work" class="back-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg> Back to All Projects</a>
-<div class="project-hero">
+<main class="project-hero">
+  <span class="study exhibit" data-model="provelo" aria-hidden="true"><img loading="lazy" src="../img/studio/provelo.webp" alt=""></span>
   <img class="project-hero-icon" src="../img/projects/provelo.png" alt="Provelo AI">
   <span class="category">AI Platform</span>
   <h1>Provelo AI</h1>
   <div class="tags"><span class="tag">AI</span><span class="tag">SaaS</span><span class="tag">Next.js</span><span class="tag">Assessment</span></div>
   <p class="project-desc">AI-era developer assessment platform that tests how engineers actually work with AI. Companies upload job descriptions and the system generates tailored coding projects with a simulated IDE equipped with an AI assistant — one intentionally rigged with subtle traps to test critical thinking, debugging instincts, and AI literacy. After submission, an automated evaluation engine scores work across six dimensions and produces a hiring recommendation with full transparency.</p>
   <div class="features">
+    <span class="study seal" data-model="check" aria-hidden="true"><img loading="lazy" src="../img/studio/check.webp" alt=""></span>
     <h2 class="section-title">Key Highlights</h2>
     <ul><li>Realistic work simulation with project-based assessments</li><li>AI assistant with intelligent trap system for critical thinking tests</li><li>Multi-role support: Fullstack, DevOps, Security, TPM</li><li>6-dimension scoring: Code Quality, Debugging, AI Prompting, Architecture, Product Sense, Completeness</li><li>Automated evaluation and bias-reduced hiring recommendations</li><li>Shareable one-click assessment links for candidates</li></ul>
   </div>
   <div class="tech-stack">
+    <span class="study seal" data-model="layers" aria-hidden="true"><img loading="lazy" src="../img/studio/layers.webp" alt=""></span>
     <h2 class="section-title">Tech Stack</h2>
     <div class="tech-pills"><span class="tech-pill">Next.js 15</span><span class="tech-pill">TypeScript</span><span class="tech-pill">Tailwind CSS</span><span class="tech-pill">shadcn/ui</span><span class="tech-pill">Monaco Editor</span><span class="tech-pill">xterm.js</span><span class="tech-pill">PostgreSQL</span><span class="tech-pill">Redis</span><span class="tech-pill">Google Gemini</span><span class="tech-pill">AWS Amplify</span></div>
   </div>
-</div>
-<footer>&copy; 2026 CodeMug Limited · Hong Kong</footer>
+</main>
+<footer><span class="study signoff" data-model="end" aria-hidden="true"><img loading="lazy" src="../img/studio/end.webp" alt=""></span>&copy; 2026 CodeMug Limited · Hong Kong</footer>
 </body>
 </html>

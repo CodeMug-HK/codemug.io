@@ -44,24 +44,30 @@ footer{max-width:800px;margin:0 auto;padding:2rem;text-align:center;font-size:0.
   .project-hero{padding:1.5rem 1.5rem 3rem}
 }
 </style>
+<link rel="stylesheet" href="../css/studio.css">
+<script type="module" src="../js/brew.js"></script>
 </head>
-<body>
+<body class="case-file">
+<script>document.documentElement.dataset.theme = localStorage.getItem("theme") || "light";</script>
 <a href="../index.html#work" class="back-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg> Back to All Projects</a>
-<div class="project-hero">
+<main class="project-hero">
+  <span class="study exhibit" data-model="haira" aria-hidden="true"><img loading="lazy" src="../img/studio/haira.webp" alt=""></span>
   <img class="project-hero-icon" src="../img/projects/haira.png" alt="Haira - Hairstylist Discovery Platform">
   <span class="category">Mobile App + Website</span>
   <h1>Haira - Hairstylist Discovery Platform</h1>
   <div class="tags"><span class="tag">Mobile App</span><span class="tag">Website</span><span class="tag">Flutter</span><span class="tag">Lifestyle</span></div>
   <p class="project-desc">Mobile application and website promoting the Hong Kong hairstyle industry, helping every Hongkonger find the right hairstylist. Built with Flutter 2.2 for a seamless cross-platform mobile experience alongside a companion website.</p>
   <div class="features">
+    <span class="study seal" data-model="check" aria-hidden="true"><img loading="lazy" src="../img/studio/check.webp" alt=""></span>
     <h2 class="section-title">Key Highlights</h2>
     <ul><li>Hairstylist discovery and browsing</li><li>Search and filter by style, location, and availability</li><li>Booking and appointment scheduling</li><li>Stylist profiles with portfolio showcase</li><li>Mobile app (Flutter 2.2) + companion website</li><li>Promoting HK hairstyle industry</li></ul>
   </div>
   <div class="tech-stack">
+    <span class="study seal" data-model="layers" aria-hidden="true"><img loading="lazy" src="../img/studio/layers.webp" alt=""></span>
     <h2 class="section-title">Tech Stack</h2>
     <div class="tech-pills"><span class="tech-pill">Flutter 2.2</span><span class="tech-pill">Dart</span><span class="tech-pill">Web</span><span class="tech-pill">iOS</span><span class="tech-pill">Android</span></div>
   </div>
-</div>
-<footer>&copy; 2026 CodeMug Limited · Hong Kong</footer>
+</main>
+<footer><span class="study signoff" data-model="end" aria-hidden="true"><img loading="lazy" src="../img/studio/end.webp" alt=""></span>&copy; 2026 CodeMug Limited · Hong Kong</footer>
 </body>
 </html>

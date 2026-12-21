@@ -135,6 +135,7 @@ img { display:block; max-width:100%; }
 .hero-grid {
   display:grid; gap:0.6rem;
   grid-template-columns:repeat(12,1fr); grid-auto-rows:90px;
+  grid-template-rows:repeat(3,minmax(66px,auto)) repeat(2,126px);
 }
 .h-title { grid-column:span 8; grid-row:span 5; padding:2.2rem; display:flex; flex-direction:column; justify-content:space-between; }
 .h-title::before {
@@ -154,23 +155,29 @@ img { display:block; max-width:100%; }
 .h-title .meta .pip { width:6px; height:6px; border-radius:50%; background:var(--green); box-shadow:0 0 8px var(--green); }
 .h-title .meta .pip.o { background:var(--accent); box-shadow:none; }
 
-.h-summary { grid-column:span 4; grid-row:span 3; padding:1.8rem; display:flex; flex-direction:column; justify-content:space-between; background:var(--grad-summary); }
+.h-summary { grid-column:span 4; grid-row:span 3; padding:1.4rem 1.8rem; gap:0.65rem; display:flex; flex-direction:column; justify-content:space-between; background:var(--grad-summary); }
 .h-summary p { font-size:1rem; color:var(--text-dim); line-height:1.65; }
 .h-summary p .em { color:var(--text); font-family:'Instrument Serif',serif; font-style:italic; font-size:1.1em; }
 
-.h-time { grid-column:span 4; grid-row:span 2; padding:0; overflow:hidden; }
-.h-time #dotCanvas { position:absolute; inset:0; width:100%; height:100%; display:block; }
-.h-time .time-overlay {
-  position:absolute; inset:0; padding:1.4rem 1.8rem; z-index:2;
-  display:flex; align-items:center; justify-content:space-between; gap:1rem;
-  pointer-events:none;
+.brew {
+  grid-column:span 4; grid-row:span 2;
+  background:radial-gradient(ellipse at 48% 40%, #fff9e9, #ffdfc3 90%);
 }
-.h-time .now { font-family:'JetBrains Mono',monospace; font-size:2.4rem; font-weight:600; letter-spacing:-0.04em; line-height:1; }
-.h-time .now .sec { color:var(--text-mid); }
-.h-time .right { text-align:right; }
-.h-time .city { font-size:0.85rem; color:var(--text-dim); }
-.h-time .pin { display:inline-flex; align-items:center; gap:0.4rem; padding:0.2rem 0.5rem; background:rgba(16,185,129,0.12); color:var(--green); border-radius:100px; font-size:0.7rem; font-weight:500; margin-top:0.4rem; backdrop-filter:blur(8px); }
-.h-time .pin::before { content:''; width:5px; height:5px; border-radius:50%; background:var(--green); box-shadow:0 0 6px var(--green); }
+[data-theme="dark"] .brew { background:radial-gradient(ellipse at 50% 45%, #ffb269, #a4522d 54%, #3d201b 96%); }
+.brew::before {
+  content:''; position:absolute; inset:0;
+  background:radial-gradient(var(--text-mid) 0.8px, transparent 1px) center/16px 16px;
+  mask-image:radial-gradient(ellipse,transparent 42%,#000 100%); opacity:.36;
+}
+.brew img, .brew canvas { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; }
+.brew canvas { visibility:hidden; }
+.brew.live canvas { visibility:visible; }
+.brew.live img { visibility:hidden; }
+@media (prefers-reduced-motion:reduce) {
+  html { scroll-behavior:auto; }
+  .marquee-track { animation:none !important; }
+  body .reveal { transform:none; opacity:1; transition:none; }
+}
 
 .h-marquee { grid-column:span 12; grid-row:span 1; padding:0; display:flex; align-items:center; overflow:hidden; }
 .marquee-track { display:flex; gap:3rem; white-space:nowrap; animation:scroll 50s linear infinite; padding-left:3rem; }
@@ -229,7 +236,7 @@ img { display:block; max-width:100%; }
   padding:1.4rem; min-height:170px; display:flex; flex-direction:column; justify-content:space-between;
   cursor:default;
 }
-.proj a.full { display:none; pointer-events:none; }
+.proj a.full { position:absolute; inset:0; z-index:1; border-radius:inherit; }
 .proj .top { display:flex; align-items:center; justify-content:space-between; gap:0.8rem; }
 .proj .top img { width:40px; height:40px; border-radius:11px; padding:5px; background:var(--surface-2); object-fit:contain; }
 .proj .top .letter {
@@ -328,8 +335,9 @@ footer { padding:2rem 0 3rem; text-align:center; font-size:0.78rem; color:var(--
 .reveal.in { opacity:1; transform:none; }
 
 @media(max-width:1100px) {
-  .hero-grid { grid-template-columns:repeat(6,1fr); grid-auto-rows:auto; }
-  .h-title, .h-summary, .h-time, .h-marquee { grid-column:span 6; grid-row:auto; min-height:180px; }
+  .hero-grid { grid-template-columns:repeat(6,1fr); grid-template-rows:auto; grid-auto-rows:auto; }
+  .h-title, .h-summary, .brew, .h-marquee { grid-column:span 6; grid-row:auto; min-height:180px; }
+  .brew { height:254px; }
   .stats-grid, .svc-grid, .work-grid, .partners, .stack-grid, .cta-grid { grid-template-columns:repeat(3,1fr); }
   .stack-cat, .proj.feat { grid-column:span 3; }
   .cta-main { grid-column:span 3; }
@@ -350,7 +358,7 @@ footer { padding:2rem 0 3rem; text-align:center; font-size:0.78rem; color:var(--
   .brand-mark { position:fixed; top:0; left:0; right:0; padding:0.85rem 1.2rem; z-index:101; background:var(--nav-bg); backdrop-filter:blur(20px) saturate(180%); border-bottom:1px solid var(--nav-border); border-radius:0; justify-content:flex-start; }
   .brand-mark img { height:30px; }
 
-  .nav { position:fixed; top:0.85rem; left:auto; right:1.2rem; transform:none; padding:0.3rem; gap:0.35rem; background:transparent; border:none; box-shadow:none; backdrop-filter:none; }
+  .nav { position:fixed; z-index:102; top:0.3rem; left:auto; right:1.2rem; transform:none; padding:0.3rem; gap:0.35rem; background:transparent; border:none; box-shadow:none; backdrop-filter:none; }
   .nav .link { display:none; }
   .nav .theme-btn { width:34px; height:34px; background:var(--surface); border:1px solid var(--border); }
   .nav .cta { padding:0.5rem 1rem; font-size:0.78rem; }
@@ -369,7 +377,7 @@ footer { padding:2rem 0 3rem; text-align:center; font-size:0.78rem; color:var(--
   .h-summary p { font-size:0.98rem; line-height:1.6; }
   .h-summary .label { font-size:0.66rem; }
 
-  .h-time { width:100%; height:180px; min-height:180px; }
+  .brew { width:100%; height:clamp(180px,54vw,230px); }
   .h-marquee { width:100%; height:54px; min-height:54px; }
   .marquee-track span { font-size:0.88rem; gap:0.5rem; }
   .marquee-track span::after { margin-left:2rem; }
@@ -400,9 +408,9 @@ footer { padding:2rem 0 3rem; text-align:center; font-size:0.78rem; color:var(--
   .svc p { font-size:0.8rem; margin-top:0.15rem; line-height:1.4; }
 
   /* WORK — show ONLY the featured tile + a summary on mobile */
-  .filter-row { display:none; }
+
   .work-grid { display:flex; flex-direction:column; gap:0.6rem; }
-  .work-grid .proj:not(.feat) { display:none; }
+
 
   /* featured — full poster card */
   .proj.feat {
@@ -417,12 +425,7 @@ footer { padding:2rem 0 3rem; text-align:center; font-size:0.78rem; color:var(--
   .proj.feat .summary { font-size:0.92rem; margin-top:0.7rem; line-height:1.55; color:var(--text-dim); }
   .proj.feat .cat { margin-top:1rem; }
 
-  /* "+15 more" summary card after the featured tile */
-  .work-grid::after {
-    content:'+ 15 more shipped — mobile apps, web platforms, IoT systems, and Web3 protocols across 6 industries.';
-    background:var(--surface); border:1px solid var(--border); border-radius:18px;
-    padding:1.3rem 1.4rem; font-size:0.88rem; line-height:1.55; color:var(--text-dim);
-  }
+
 
   /* INDUSTRIES — clean list */
   .partners { grid-template-columns:1fr; border-radius:20px; }
@@ -475,17 +478,23 @@ footer { padding:2rem 0 3rem; text-align:center; font-size:0.78rem; color:var(--
   .cta-main h2 { font-size:1.55rem; }
 }
 </style>
+<link rel="stylesheet" href="css/studio.css">
+<noscript><style>.reveal { opacity:1; transform:none; } .theme-btn, .filter-row { display:none !important; }</style></noscript>
+<script type="module" src="js/brew.js"></script>
 </head>
 <body>
 
 <a class="brand-mark" href="#"><img src="img/logo/dark.png" alt="CodeMug"></a>
 
-<nav class="nav">
+<nav class="nav" aria-label="Main">
+  <span class="study nav-bean" data-model="bean" aria-hidden="true"><img loading="lazy" src="img/studio/bean.webp" alt=""></span>
+  <div class="nav-links">
   <a class="link" href="#stats">About</a>
   <a class="link" href="#services">Services</a>
   <a class="link" href="#work">Work</a>
   <a class="link" href="#clients">Clients</a>
   <a class="link" href="#stack">Stack</a>
+  </div>
   <button class="theme-btn" id="themeBtn" aria-label="Toggle theme">
     <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
     <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
@@ -494,7 +503,7 @@ footer { padding:2rem 0 3rem; text-align:center; font-size:0.78rem; color:var(--
 </nav>
 
 <!-- HERO -->
-<section class="hero">
+<section class="hero" id="home">
   <div class="container">
     <div class="hero-grid">
 
@@ -517,8 +526,8 @@ footer { padding:2rem 0 3rem; text-align:center; font-size:0.78rem; color:var(--
         <span class="label" style="color:var(--accent);">— Hong Kong, GMT+8</span>
       </div>
 
-      <div class="tile h-time">
-        <canvas id="dotCanvas"></canvas>
+      <div class="tile brew study" data-model="mug" aria-hidden="true">
+        <img src="img/brew.webp" alt="" width="900" height="600">
       </div>
 
       <div class="tile h-marquee">
@@ -556,10 +565,10 @@ footer { padding:2rem 0 3rem; text-align:center; font-size:0.78rem; color:var(--
       </div>
     </div>
     <div class="stats-grid">
-      <div class="tile stat warm reveal"><span class="label">Apps Shipped</span><div><div class="num">50<span class="u">+</span></div><div class="desc">iOS · Android · web · IoT</div></div></div>
-      <div class="tile stat reveal"><span class="label">Platform Value</span><div><div class="num">$50<span class="u">M</span></div><div class="desc">NFT GameFi · audited</div></div></div>
-      <div class="tile stat reveal"><span class="label">Industries</span><div><div class="num">6</div><div class="desc">FinTech · F&B · Property · Sports · Wellness · Web3</div></div></div>
-      <div class="tile stat reveal"><span class="label">Orgs & Teams</span><div><div class="num">17</div><div class="desc">From startups to listed firms</div></div></div>
+      <div class="tile stat warm reveal"><span class="label">Apps Shipped</span><span class="study metric" data-model="parcel" aria-hidden="true"><img loading="lazy" src="img/studio/parcel.webp" alt=""></span><div><div class="num">50<span class="u">+</span></div><div class="desc">iOS · Android · web · IoT</div></div></div>
+      <div class="tile stat reveal"><span class="label">Platform Value</span><span class="study metric" data-model="coins" aria-hidden="true"><img loading="lazy" src="img/studio/coins.webp" alt=""></span><div><div class="num">$50<span class="u">M</span></div><div class="desc">NFT GameFi · audited</div></div></div>
+      <div class="tile stat reveal"><span class="label">Industries</span><span class="study metric" data-model="wheel" aria-hidden="true"><img loading="lazy" src="img/studio/wheel.webp" alt=""></span><div><div class="num">6</div><div class="desc">FinTech · F&B · Property · Sports · Wellness · Web3</div></div></div>
+      <div class="tile stat reveal"><span class="label">Orgs & Teams</span><span class="study metric" data-model="people" aria-hidden="true"><img loading="lazy" src="img/studio/people.webp" alt=""></span><div><div class="num">17</div><div class="desc">From startups to listed firms</div></div></div>
     </div>
   </div>
 </section>
@@ -576,27 +585,27 @@ footer { padding:2rem 0 3rem; text-align:center; font-size:0.78rem; color:var(--
     </div>
     <div class="svc-grid">
       <div class="tile svc c-mobile reveal">
-        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="2" width="14" height="20" rx="2"/></svg></div>
+        <span class="study service" data-model="mobile" aria-hidden="true"><img loading="lazy" src="img/studio/mobile.webp" alt=""></span>
         <div><h4>Mobile</h4><p>iOS · Android · Flutter · Swift</p></div>
       </div>
       <div class="tile svc c-web reveal">
-        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="3" width="20" height="14" rx="2"/></svg></div>
+        <span class="study service" data-model="browser" aria-hidden="true"><img loading="lazy" src="img/studio/browser.webp" alt=""></span>
         <div><h4>Web</h4><p>React · Vue · Next.js · Nuxt</p></div>
       </div>
       <div class="tile svc c-iot reveal">
-        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M12 2v4m0 12v4m-10-10h4m12 0h4"/></svg></div>
+        <span class="study service" data-model="chip" aria-hidden="true"><img loading="lazy" src="img/studio/chip.webp" alt=""></span>
         <div><h4>IoT</h4><p>AWS IoT · MQTT · sensors</p></div>
       </div>
       <div class="tile svc c-web3 reveal">
-        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg></div>
+        <span class="study service" data-model="chain" aria-hidden="true"><img loading="lazy" src="img/studio/chain.webp" alt=""></span>
         <div><h4>Web3</h4><p>Solidity · Aiken · Anchor</p></div>
       </div>
       <div class="tile svc c-ai reveal">
-        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2a4 4 0 014 4c0 2-2 3-2 5h-4c0-2-2-3-2-5a4 4 0 014-4z"/><rect x="9" y="13" width="6" height="3" rx="1"/></svg></div>
+        <span class="study service" data-model="neural" aria-hidden="true"><img loading="lazy" src="img/studio/neural.webp" alt=""></span>
         <div><h4>AI & ML</h4><p>Agents · NLP · CV · RAG</p></div>
       </div>
       <div class="tile svc c-design reveal">
-        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/></svg></div>
+        <span class="study service" data-model="design" aria-hidden="true"><img loading="lazy" src="img/studio/design.webp" alt=""></span>
         <div><h4>Design</h4><p>UI · UX · design systems</p></div>
       </div>
     </div>
@@ -613,7 +622,7 @@ footer { padding:2rem 0 3rem; text-align:center; font-size:0.78rem; color:var(--
       </div>
       <div class="right">Tap any to read the case file.</div>
     </div>
-    <div class="filter-row reveal">
+    <div id="projects" class="filter-row reveal">
       <button class="filt active" data-f="all">All</button>
       <button class="filt" data-f="mobile">Mobile</button>
       <button class="filt" data-f="web">Web</button>
@@ -624,118 +633,118 @@ footer { padding:2rem 0 3rem; text-align:center; font-size:0.78rem; color:var(--
     <div class="work-grid">
 
       <div class="tile proj feat reveal" data-cat="web3">
-        <a href="projects/xstro.html" class="full"></a>
-        <div class="top"><div class="letter">◆</div><svg class="arr" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M7 7h10v10"/></svg></div>
+        <a href="projects/xstro.html" class="full" aria-labelledby="name-xstro"></a>
+        <div class="top"><span class="study object" data-model="xstro" aria-hidden="true"><img loading="lazy" src="img/studio/xstro.webp" alt=""></span><svg class="arr" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M7 7h10v10"/></svg></div>
         <div>
           <span class="badge">$50M staked · Audited</span>
-          <h3>GameFi <span class="serif">platform</span></h3>
+          <h3 id="name-xstro">GameFi <span class="serif">platform</span></h3>
           <p class="summary">NFT staking with in-game utility. Multi-chain smart contracts. Passed a tier-1 security audit.</p>
         </div>
         <div class="cat">Web3 · GameFi · Unity</div>
       </div>
 
       <div class="tile proj reveal" data-cat="ai">
-        <a href="projects/provelo.html" class="full"></a>
-        <div class="top"><div class="letter">◯</div><svg class="arr" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M7 7h10v10"/></svg></div>
-        <h3>AI assessment <span class="serif">SaaS</span></h3>
+        <a href="projects/provelo.html" class="full" aria-labelledby="name-provelo"></a>
+        <div class="top"><span class="study object" data-model="provelo" aria-hidden="true"><img loading="lazy" src="img/studio/provelo.webp" alt=""></span><svg class="arr" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M7 7h10v10"/></svg></div>
+        <h3 id="name-provelo">AI assessment <span class="serif">SaaS</span></h3>
         <div class="cat">AI · Hiring · Next.js</div>
       </div>
 
       <div class="tile proj reveal" data-cat="iot">
-        <a href="projects/cyberport.html" class="full"></a>
-        <div class="top"><div class="letter g">▦</div><svg class="arr" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M7 7h10v10"/></svg></div>
-        <h3>Smart facility <span class="serif">monitoring</span></h3>
+        <a href="projects/cyberport.html" class="full" aria-labelledby="name-cyberport"></a>
+        <div class="top"><span class="study object" data-model="cyberport" aria-hidden="true"><img loading="lazy" src="img/studio/cyberport.webp" alt=""></span><svg class="arr" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M7 7h10v10"/></svg></div>
+        <h3 id="name-cyberport">Smart facility <span class="serif">monitoring</span></h3>
         <div class="cat">IoT · Real-time · Alerts</div>
       </div>
 
       <div class="tile proj reveal" data-cat="web">
-        <a href="projects/apollo.html" class="full"></a>
-        <div class="top"><div class="letter">◊</div><svg class="arr" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M7 7h10v10"/></svg></div>
-        <h3>Luxury auto <span class="serif">CMS</span></h3>
+        <a href="projects/apollo.html" class="full" aria-labelledby="name-apollo"></a>
+        <div class="top"><span class="study object" data-model="apollo" aria-hidden="true"><img loading="lazy" src="img/studio/apollo.webp" alt=""></span><svg class="arr" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M7 7h10v10"/></svg></div>
+        <h3 id="name-apollo">Luxury auto <span class="serif">CMS</span></h3>
         <div class="cat">Web · CMS · Data scraper</div>
       </div>
 
       <div class="tile proj reveal" data-cat="iot">
-        <a href="projects/solar-inverter.html" class="full"></a>
-        <div class="top"><div class="letter">☀</div><svg class="arr" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M7 7h10v10"/></svg></div>
-        <h3>Energy inverter <span class="serif">app</span></h3>
+        <a href="projects/solar-inverter.html" class="full" aria-labelledby="name-solar-inverter"></a>
+        <div class="top"><span class="study object" data-model="solar-inverter" aria-hidden="true"><img loading="lazy" src="img/studio/solar-inverter.webp" alt=""></span><svg class="arr" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M7 7h10v10"/></svg></div>
+        <h3 id="name-solar-inverter">Energy inverter <span class="serif">app</span></h3>
         <div class="cat">IoT · AWS · ESP32</div>
       </div>
 
       <div class="tile proj reveal" data-cat="mobile">
-        <a href="projects/turnalert.html" class="full"></a>
-        <div class="top"><div class="letter g">$</div><svg class="arr" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M7 7h10v10"/></svg></div>
-        <h3>Stock investment <span class="serif">app</span></h3>
+        <a href="projects/turnalert.html" class="full" aria-labelledby="name-turnalert"></a>
+        <div class="top"><span class="study object" data-model="turnalert" aria-hidden="true"><img loading="lazy" src="img/studio/turnalert.webp" alt=""></span><svg class="arr" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M7 7h10v10"/></svg></div>
+        <h3 id="name-turnalert">Stock investment <span class="serif">app</span></h3>
         <div class="cat">Mobile · FinTech · Charts</div>
       </div>
 
       <div class="tile proj reveal" data-cat="mobile">
-        <a href="projects/lovefitness.html" class="full"></a>
-        <div class="top"><div class="letter p">♥</div><svg class="arr" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M7 7h10v10"/></svg></div>
-        <h3>Fitness & wellness <span class="serif">app</span></h3>
+        <a href="projects/lovefitness.html" class="full" aria-labelledby="name-lovefitness"></a>
+        <div class="top"><span class="study object" data-model="lovefitness" aria-hidden="true"><img loading="lazy" src="img/studio/lovefitness.webp" alt=""></span><svg class="arr" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M7 7h10v10"/></svg></div>
+        <h3 id="name-lovefitness">Fitness & wellness <span class="serif">app</span></h3>
         <div class="cat">Mobile · Wellness · Flutter</div>
       </div>
 
       <div class="tile proj reveal" data-cat="mobile">
-        <a href="projects/dash-events.html" class="full"></a>
-        <div class="top"><div class="letter b">▣</div><svg class="arr" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M7 7h10v10"/></svg></div>
-        <h3>Event ticketing <span class="serif">app</span></h3>
+        <a href="projects/dash-events.html" class="full" aria-labelledby="name-dash-events"></a>
+        <div class="top"><span class="study object" data-model="dash-events" aria-hidden="true"><img loading="lazy" src="img/studio/dash-events.webp" alt=""></span><svg class="arr" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M7 7h10v10"/></svg></div>
+        <h3 id="name-dash-events">Event ticketing <span class="serif">app</span></h3>
         <div class="cat">Mobile · Payments · Scanner</div>
       </div>
 
       <div class="tile proj reveal" data-cat="web">
-        <a href="projects/imbert.html" class="full"></a>
-        <div class="top"><div class="letter b">▤</div><svg class="arr" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M7 7h10v10"/></svg></div>
-        <h3>Property listings <span class="serif">site</span></h3>
+        <a href="projects/imbert.html" class="full" aria-labelledby="name-imbert"></a>
+        <div class="top"><span class="study object" data-model="imbert" aria-hidden="true"><img loading="lazy" src="img/studio/imbert.webp" alt=""></span><svg class="arr" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M7 7h10v10"/></svg></div>
+        <h3 id="name-imbert">Property listings <span class="serif">site</span></h3>
         <div class="cat">Web · SEO · Booking</div>
       </div>
 
       <div class="tile proj reveal" data-cat="web">
-        <a href="projects/grappas.html" class="full"></a>
-        <div class="top"><div class="letter">⌘</div><svg class="arr" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M7 7h10v10"/></svg></div>
-        <h3>Restaurant <span class="serif">website</span></h3>
+        <a href="projects/grappas.html" class="full" aria-labelledby="name-grappas"></a>
+        <div class="top"><span class="study object" data-model="grappas" aria-hidden="true"><img loading="lazy" src="img/studio/grappas.webp" alt=""></span><svg class="arr" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M7 7h10v10"/></svg></div>
+        <h3 id="name-grappas">Restaurant <span class="serif">website</span></h3>
         <div class="cat">Web · F&B · Reservations</div>
       </div>
 
       <div class="tile proj reveal" data-cat="web">
-        <a href="projects/sanmiguel.html" class="full"></a>
-        <div class="top"><div class="letter p">✦</div><svg class="arr" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M7 7h10v10"/></svg></div>
-        <h3>Live event <span class="serif">draw</span></h3>
+        <a href="projects/sanmiguel.html" class="full" aria-labelledby="name-sanmiguel"></a>
+        <div class="top"><span class="study object" data-model="sanmiguel" aria-hidden="true"><img loading="lazy" src="img/studio/sanmiguel.webp" alt=""></span><svg class="arr" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M7 7h10v10"/></svg></div>
+        <h3 id="name-sanmiguel">Live event <span class="serif">draw</span></h3>
         <div class="cat">Web · Realtime · Brand</div>
       </div>
 
       <div class="tile proj reveal" data-cat="mobile">
-        <a href="projects/haira.html" class="full"></a>
-        <div class="top"><div class="letter p">✂</div><svg class="arr" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M7 7h10v10"/></svg></div>
-        <h3>Lifestyle discovery <span class="serif">app</span></h3>
+        <a href="projects/haira.html" class="full" aria-labelledby="name-haira"></a>
+        <div class="top"><span class="study object" data-model="haira" aria-hidden="true"><img loading="lazy" src="img/studio/haira.webp" alt=""></span><svg class="arr" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M7 7h10v10"/></svg></div>
+        <h3 id="name-haira">Lifestyle discovery <span class="serif">app</span></h3>
         <div class="cat">Mobile · Lifestyle · Booking</div>
       </div>
 
       <div class="tile proj reveal" data-cat="mobile web">
-        <a href="projects/plandlord.html" class="full"></a>
-        <div class="top"><div class="letter b">⌂</div><svg class="arr" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M7 7h10v10"/></svg></div>
-        <h3>Landlord toolkit</h3>
+        <a href="projects/plandlord.html" class="full" aria-labelledby="name-plandlord"></a>
+        <div class="top"><span class="study object" data-model="plandlord" aria-hidden="true"><img loading="lazy" src="img/studio/plandlord.webp" alt=""></span><svg class="arr" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M7 7h10v10"/></svg></div>
+        <h3 id="name-plandlord">Landlord toolkit</h3>
         <div class="cat">Mobile · Property · Web</div>
       </div>
 
       <div class="tile proj reveal" data-cat="mobile">
-        <a href="projects/charclevpn.html" class="full"></a>
-        <div class="top"><div class="letter">⏾</div><svg class="arr" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M7 7h10v10"/></svg></div>
-        <h3>Consumer <span class="serif">VPN</span></h3>
+        <a href="projects/charclevpn.html" class="full" aria-labelledby="name-charclevpn"></a>
+        <div class="top"><span class="study object" data-model="charclevpn" aria-hidden="true"><img loading="lazy" src="img/studio/charclevpn.webp" alt=""></span><svg class="arr" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M7 7h10v10"/></svg></div>
+        <h3 id="name-charclevpn">Consumer <span class="serif">VPN</span></h3>
         <div class="cat">Mobile · Security · iOS</div>
       </div>
 
       <div class="tile proj reveal" data-cat="mobile">
-        <a href="projects/wedding-planda.html" class="full"></a>
-        <div class="top"><div class="letter p">❀</div><svg class="arr" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M7 7h10v10"/></svg></div>
-        <h3>Wedding planner <span class="serif">app</span></h3>
+        <a href="projects/wedding-planda.html" class="full" aria-labelledby="name-wedding-planda"></a>
+        <div class="top"><span class="study object" data-model="wedding-planda" aria-hidden="true"><img loading="lazy" src="img/studio/wedding-planda.webp" alt=""></span><svg class="arr" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M7 7h10v10"/></svg></div>
+        <h3 id="name-wedding-planda">Wedding planner <span class="serif">app</span></h3>
         <div class="cat">Mobile · Lifestyle</div>
       </div>
 
       <div class="tile proj reveal" data-cat="mobile">
-        <a href="projects/sporttimego.html" class="full"></a>
-        <div class="top"><div class="letter g">⚑</div><svg class="arr" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M7 7h10v10"/></svg></div>
-        <h3>Sports community <span class="serif">app</span></h3>
+        <a href="projects/sporttimego.html" class="full" aria-labelledby="name-sporttimego"></a>
+        <div class="top"><span class="study object" data-model="sporttimego" aria-hidden="true"><img loading="lazy" src="img/studio/sporttimego.webp" alt=""></span><svg class="arr" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M7 7h10v10"/></svg></div>
+        <h3 id="name-sporttimego">Sports community <span class="serif">app</span></h3>
         <div class="cat">Mobile · Sports · Push</div>
       </div>
 
@@ -753,6 +762,7 @@ footer { padding:2rem 0 3rem; text-align:center; font-size:0.78rem; color:var(--
       </div>
       <div class="right">Regulated finance to consumer lifestyle, IoT to on-chain.</div>
     </div>
+    <span class="study exhibit" data-model="harbour" aria-hidden="true"><img loading="lazy" src="img/studio/harbour.webp" alt=""></span>
     <div class="partners reveal">
       <div class="p-cell"><div class="name">Licensed Digital Asset Exchange<span class="small">FinTech · Regulated</span></div></div>
       <div class="p-cell"><div class="name">Global Theme Park<span class="small">Hospitality · East Asia</span></div></div>
@@ -779,6 +789,7 @@ footer { padding:2rem 0 3rem; text-align:center; font-size:0.78rem; color:var(--
         <h2>Tools we reach <span class="serif">for daily</span>.</h2>
       </div>
     </div>
+    <span class="study exhibit" data-model="layers" aria-hidden="true"><img loading="lazy" src="img/studio/layers.webp" alt=""></span>
     <div class="stack-grid">
       <div class="tile stack-cat reveal">
         <div class="cat-label">Mobile</div>
@@ -818,7 +829,24 @@ footer { padding:2rem 0 3rem; text-align:center; font-size:0.78rem; color:var(--
       </div>
       <div class="right">12 roles across a decade — consultant, CTO, tech lead, builder.</div>
     </div>
-    <div class="tile j-list reveal">
+    <div class="exhibit career" role="group" aria-label="Career milestones">
+      <div class="study dial" data-model="trail" aria-hidden="true">
+        <img loading="lazy" src="img/studio/trail.webp" alt="">
+        <span class="dial-pin"></span>
+        <span class="dial-face">
+          <span class="dial-count mono">01 / 12</span>
+          <span class="dial-year">2025</span>
+          <span class="dial-role mono">Consultant</span>
+        </span>
+      </div>
+      <div class="career-controls">
+        <button type="button" aria-label="Previous role" aria-disabled="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <span class="career-title">DeFi perpetuals exchange</span>
+        <button type="button" aria-label="Next role"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+      </div>
+      <span class="career-status" role="status"></span>
+    </div>
+    <div class="tile j-list reveal" role="group" aria-label="Roles, newest first">
       <div class="j-row"><div class="ico-letter">◆</div><span class="role">Consultant</span><div class="name">DeFi perpetuals exchange <span class="dim">— multi-chain · sub-1s execution</span></div><span class="yr">2025 — Now</span></div>
       <div class="j-row"><div class="ico-letter">◯</div><span class="role">Builder</span><div class="name">AI multi-agent trading platform <span class="dim">— agent studio · AutoGen</span></div><span class="yr">2025</span></div>
       <div class="j-row"><div class="ico-letter">▲</div><span class="role">CTO</span><div class="name">Web3 prediction platform <span class="dim">— Base · Draper U · SF hackathon winner</span></div><span class="yr">2024</span></div>
@@ -852,6 +880,7 @@ footer { padding:2rem 0 3rem; text-align:center; font-size:0.78rem; color:var(--
         </div>
       </div>
       <div class="tile cta-side reveal">
+        <span class="study dispatch" data-model="mail" aria-hidden="true"><img loading="lazy" src="img/studio/mail.webp" alt=""></span>
         <div>
           <span class="label">Availability</span>
           <h4 style="margin-top:0.4rem;">Booking <span class="serif">Q3 2026</span></h4>
@@ -863,9 +892,8 @@ footer { padding:2rem 0 3rem; text-align:center; font-size:0.78rem; color:var(--
   </div>
 </section>
 
-<footer>© 2026 CodeMug Limited · 22°N 114°E</footer>
+<footer><span class="study signoff" data-model="end" aria-hidden="true"><img loading="lazy" src="img/studio/end.webp" alt=""></span>© 2026 CodeMug Limited · 22°N 114°E</footer>
 
-<script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
 <script>
 // Theme: localStorage > light (brand default)
 const saved = localStorage.getItem('theme');
@@ -879,107 +907,25 @@ document.getElementById('themeBtn').addEventListener('click', () => {
   localStorage.setItem('theme', next);
 });
 
-// three.js — rotating dot sphere in the time tile
-(function initDots() {
-  const canvas = document.getElementById('dotCanvas');
-  if (!canvas || !window.THREE) return;
-
-  const accentHex = () => {
-    const v = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim();
-    return v || '#FF6B35';
-  };
-
-  const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(60, 1, 0.1, 100);
-  camera.position.z = 3.2;
-
-  const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-
-  // Build particle sphere
-  const N = 1400;
-  const positions = new Float32Array(N * 3);
-  for (let i = 0; i < N; i++) {
-    const phi = Math.acos(2 * Math.random() - 1);
-    const theta = Math.random() * 2 * Math.PI;
-    const r = 1.2 + Math.random() * 0.05;
-    positions[i*3]   = r * Math.sin(phi) * Math.cos(theta);
-    positions[i*3+1] = r * Math.sin(phi) * Math.sin(theta);
-    positions[i*3+2] = r * Math.cos(phi);
-  }
-  const geom = new THREE.BufferGeometry();
-  geom.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
-
-  const mat = new THREE.PointsMaterial({
-    color: new THREE.Color(accentHex()),
-    size: 0.025, sizeAttenuation: true,
-    transparent: true, opacity: 0.85
-  });
-  const points = new THREE.Points(geom, mat);
-  scene.add(points);
-
-  // Second outer wireframe of dots for depth
-  const N2 = 600;
-  const pos2 = new Float32Array(N2 * 3);
-  for (let i = 0; i < N2; i++) {
-    const phi = Math.acos(2 * Math.random() - 1);
-    const theta = Math.random() * 2 * Math.PI;
-    const r = 1.6;
-    pos2[i*3]   = r * Math.sin(phi) * Math.cos(theta);
-    pos2[i*3+1] = r * Math.sin(phi) * Math.sin(theta);
-    pos2[i*3+2] = r * Math.cos(phi);
-  }
-  const geom2 = new THREE.BufferGeometry();
-  geom2.setAttribute('position', new THREE.Float32BufferAttribute(pos2, 3));
-  const mat2 = new THREE.PointsMaterial({
-    color: new THREE.Color(accentHex()),
-    size: 0.015, sizeAttenuation: true,
-    transparent: true, opacity: 0.35
-  });
-  const points2 = new THREE.Points(geom2, mat2);
-  scene.add(points2);
-
-  function resize() {
-    const r = canvas.getBoundingClientRect();
-    renderer.setSize(r.width, r.height, false);
-    camera.aspect = r.width / r.height;
-    camera.updateProjectionMatrix();
-  }
-  resize();
-  new ResizeObserver(resize).observe(canvas);
-
-  // Update color on theme toggle
-  const obs = new MutationObserver(() => {
-    const c = new THREE.Color(accentHex());
-    mat.color = c; mat2.color = c;
-  });
-  obs.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-
-  let mx = 0, my = 0;
-  canvas.parentElement.addEventListener('mousemove', e => {
-    const r = canvas.getBoundingClientRect();
-    mx = ((e.clientX - r.left) / r.width - 0.5) * 0.6;
-    my = ((e.clientY - r.top) / r.height - 0.5) * 0.6;
-  });
-
-  function animate() {
-    requestAnimationFrame(animate);
-    points.rotation.y += 0.0025;
-    points.rotation.x = THREE.MathUtils.lerp(points.rotation.x, my, 0.05);
-    points2.rotation.y -= 0.0015;
-    points2.rotation.x = THREE.MathUtils.lerp(points2.rotation.x, -my * 0.5, 0.05);
-    points.rotation.z = THREE.MathUtils.lerp(points.rotation.z, mx * 0.3, 0.05);
-    renderer.render(scene, camera);
-  }
-  animate();
-})();
-
-const io = new IntersectionObserver(es => es.forEach(e => e.isIntersecting && e.target.classList.add('in')), {threshold:0.05});
-document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+const reveals = document.querySelectorAll('.reveal');
+if (window.IntersectionObserver) {
+  const io = new IntersectionObserver(entries => entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('in');
+      io.unobserve(entry.target);
+    }
+  }), {threshold:0.05});
+  reveals.forEach(el => io.observe(el));
+} else {
+  reveals.forEach(el => el.classList.add('in'));
+}
 
 document.querySelectorAll('.filt').forEach(b => {
+  b.setAttribute('aria-pressed', b.classList.contains('active'));
   b.addEventListener('click', () => {
-    document.querySelectorAll('.filt').forEach(x => x.classList.remove('active'));
+    document.querySelectorAll('.filt').forEach(x => {
+      x.classList.remove('active'); x.setAttribute('aria-pressed', x === b);
+    });
     b.classList.add('active');
     const f = b.dataset.f;
     document.querySelectorAll('.proj').forEach(p => {

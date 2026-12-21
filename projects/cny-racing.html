@@ -44,24 +44,30 @@ footer{max-width:800px;margin:0 auto;padding:2rem;text-align:center;font-size:0.
   .project-hero{padding:1.5rem 1.5rem 3rem}
 }
 </style>
+<link rel="stylesheet" href="../css/studio.css">
+<script type="module" src="../js/brew.js"></script>
 </head>
-<body>
+<body class="case-file">
+<script>document.documentElement.dataset.theme = localStorage.getItem("theme") || "light";</script>
 <a href="../index.html#work" class="back-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg> Back to All Projects</a>
-<div class="project-hero">
+<main class="project-hero">
+  <span class="study exhibit" data-model="cny-racing" aria-hidden="true"><img loading="lazy" src="../img/studio/cny-racing.webp" alt=""></span>
   <img class="project-hero-icon" src="../img/projects/racing_game.png" alt="CNY Taxi Racing Game">
   <span class="category">Web Game</span>
   <h1>CNY Taxi Racing Game</h1>
   <div class="tags"><span class="tag">Web Game</span><span class="tag">JavaScript</span><span class="tag">Mobile Web</span><span class="tag">CNY</span></div>
   <p class="project-desc">Mobile web mini game featuring taxi racing with a Chinese New Year theme. Built with JavaScript for instant browser-based gameplay that works across all devices without any app installation required.</p>
   <div class="features">
+    <span class="study seal" data-model="check" aria-hidden="true"><img loading="lazy" src="../img/studio/check.webp" alt=""></span>
     <h2 class="section-title">Key Highlights</h2>
     <ul><li>Browser-based instant gameplay</li><li>Chinese New Year themed design</li><li>Taxi racing mechanics</li><li>No app installation required</li><li>Mobile-optimized touch controls</li><li>Cross-device compatibility</li></ul>
   </div>
   <div class="tech-stack">
+    <span class="study seal" data-model="layers" aria-hidden="true"><img loading="lazy" src="../img/studio/layers.webp" alt=""></span>
     <h2 class="section-title">Tech Stack</h2>
     <div class="tech-pills"><span class="tech-pill">JavaScript</span><span class="tech-pill">HTML5 Canvas</span><span class="tech-pill">CSS3</span><span class="tech-pill">Mobile Web</span></div>
   </div>
-</div>
-<footer>&copy; 2026 CodeMug Limited · Hong Kong</footer>
+</main>
+<footer><span class="study signoff" data-model="end" aria-hidden="true"><img loading="lazy" src="../img/studio/end.webp" alt=""></span>&copy; 2026 CodeMug Limited · Hong Kong</footer>
 </body>
 </html>

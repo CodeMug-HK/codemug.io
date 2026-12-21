@@ -44,24 +44,30 @@ footer{max-width:800px;margin:0 auto;padding:2rem;text-align:center;font-size:0.
   .project-hero{padding:1.5rem 1.5rem 3rem}
 }
 </style>
+<link rel="stylesheet" href="../css/studio.css">
+<script type="module" src="../js/brew.js"></script>
 </head>
-<body>
+<body class="case-file">
+<script>document.documentElement.dataset.theme = localStorage.getItem("theme") || "light";</script>
 <a href="../index.html#work" class="back-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg> Back to All Projects</a>
-<div class="project-hero">
+<main class="project-hero">
+  <span class="study exhibit" data-model="solar-inverter" aria-hidden="true"><img loading="lazy" src="../img/studio/solar-inverter.webp" alt=""></span>
   
   <span class="category">IoT Solution</span>
   <h1>Solar Inverter Management Platform</h1>
   <div class="tags"><span class="tag">IoT</span><span class="tag">Mobile App</span><span class="tag">AWS</span><span class="tag">Flutter</span></div>
   <p class="project-desc">Cross-platform mobile application enabling users to interact with their solar inverter systems in real-time. Built with Flutter for consistent UX across devices, integrated with AWS IoT for secure device communication, and featuring ESP provisioning for streamlined initial device configuration.</p>
   <div class="features">
+    <span class="study seal" data-model="check" aria-hidden="true"><img loading="lazy" src="../img/studio/check.webp" alt=""></span>
     <h2 class="section-title">Key Highlights</h2>
     <ul><li>Real-time monitoring of power output and system health</li><li>AWS IoT integration for secure device communication</li><li>Environmental impact metrics dashboard</li><li>ESP provisioning for initial device network setup</li><li>Cross-platform Flutter mobile application</li><li>Automated state updates and data streaming</li></ul>
   </div>
   <div class="tech-stack">
+    <span class="study seal" data-model="layers" aria-hidden="true"><img loading="lazy" src="../img/studio/layers.webp" alt=""></span>
     <h2 class="section-title">Tech Stack</h2>
     <div class="tech-pills"><span class="tech-pill">Flutter</span><span class="tech-pill">Dart</span><span class="tech-pill">AWS IoT</span><span class="tech-pill">ESP32</span><span class="tech-pill">REST API</span><span class="tech-pill">Real-time Data</span></div>
   </div>
-</div>
-<footer>&copy; 2026 CodeMug Limited · Hong Kong</footer>
+</main>
+<footer><span class="study signoff" data-model="end" aria-hidden="true"><img loading="lazy" src="../img/studio/end.webp" alt=""></span>&copy; 2026 CodeMug Limited · Hong Kong</footer>
 </body>
 </html>

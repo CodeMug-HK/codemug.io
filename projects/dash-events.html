@@ -44,24 +44,30 @@ footer{max-width:800px;margin:0 auto;padding:2rem;text-align:center;font-size:0.
   .project-hero{padding:1.5rem 1.5rem 3rem}
 }
 </style>
+<link rel="stylesheet" href="../css/studio.css">
+<script type="module" src="../js/brew.js"></script>
 </head>
-<body>
+<body class="case-file">
+<script>document.documentElement.dataset.theme = localStorage.getItem("theme") || "light";</script>
 <a href="../index.html#work" class="back-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg> Back to All Projects</a>
-<div class="project-hero">
+<main class="project-hero">
+  <span class="study exhibit" data-model="dash-events" aria-hidden="true"><img loading="lazy" src="../img/studio/dash-events.webp" alt=""></span>
   
   <span class="category">Mobile App</span>
   <h1>D-ASH Event Application</h1>
   <div class="tags"><span class="tag">Mobile App</span><span class="tag">Flutter</span><span class="tag">Payments</span><span class="tag">Events</span><span class="tag">Scanner</span></div>
   <p class="project-desc">Cross-platform event management application built with Flutter for the Vis-Mobility / DASH ecosystem. Features integrated Payment SDK for secure financial transactions and Scanner SDK for fast, accurate ticket scanning at large-scale events. Optimized for specialized Android hardware.</p>
   <div class="features">
+    <span class="study seal" data-model="check" aria-hidden="true"><img loading="lazy" src="../img/studio/check.webp" alt=""></span>
     <h2 class="section-title">Key Highlights</h2>
     <ul><li>Integrated Payment SDK for secure transactions</li><li>Scanner SDK for fast ticket scanning</li><li>Optimized for specialized Android hardware</li><li>High-volume event attendee management</li><li>Cross-platform Flutter development</li><li>Seamless integration with DASH ecosystem</li></ul>
   </div>
   <div class="tech-stack">
+    <span class="study seal" data-model="layers" aria-hidden="true"><img loading="lazy" src="../img/studio/layers.webp" alt=""></span>
     <h2 class="section-title">Tech Stack</h2>
     <div class="tech-pills"><span class="tech-pill">Flutter</span><span class="tech-pill">Dart</span><span class="tech-pill">Payment SDK</span><span class="tech-pill">Scanner SDK</span><span class="tech-pill">Android</span></div>
   </div>
-</div>
-<footer>&copy; 2026 CodeMug Limited · Hong Kong</footer>
+</main>
+<footer><span class="study signoff" data-model="end" aria-hidden="true"><img loading="lazy" src="../img/studio/end.webp" alt=""></span>&copy; 2026 CodeMug Limited · Hong Kong</footer>
 </body>
 </html>

@@ -44,24 +44,30 @@ footer{max-width:800px;margin:0 auto;padding:2rem;text-align:center;font-size:0.
   .project-hero{padding:1.5rem 1.5rem 3rem}
 }
 </style>
+<link rel="stylesheet" href="../css/studio.css">
+<script type="module" src="../js/brew.js"></script>
 </head>
-<body>
+<body class="case-file">
+<script>document.documentElement.dataset.theme = localStorage.getItem("theme") || "light";</script>
 <a href="../index.html#work" class="back-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg> Back to All Projects</a>
-<div class="project-hero">
+<main class="project-hero">
+  <span class="study exhibit" data-model="charclevpn" aria-hidden="true"><img loading="lazy" src="../img/studio/charclevpn.webp" alt=""></span>
   <img class="project-hero-icon" src="../img/projects/charclevpn.png" alt="CharcleVPN">
   <span class="category">Mobile App</span>
   <h1>CharcleVPN</h1>
   <div class="tags"><span class="tag">Mobile App</span><span class="tag">iOS</span><span class="tag">Android</span><span class="tag">VPN</span><span class="tag">Security</span></div>
   <p class="project-desc">VPN service application developed for Charcle Limited, providing secure and reliable VPN connectivity across platforms. The iOS app was built natively with Swift 5.0 while the Android version uses Flutter for cross-platform efficiency.</p>
   <div class="features">
+    <span class="study seal" data-model="check" aria-hidden="true"><img loading="lazy" src="../img/studio/check.webp" alt=""></span>
     <h2 class="section-title">Key Highlights</h2>
     <ul><li>Secure VPN connectivity</li><li>iOS native app (Swift 5.0)</li><li>Android app (Flutter)</li><li>Reliable cross-platform performance</li><li>Server selection and connection management</li><li>Privacy and security focused</li></ul>
   </div>
   <div class="tech-stack">
+    <span class="study seal" data-model="layers" aria-hidden="true"><img loading="lazy" src="../img/studio/layers.webp" alt=""></span>
     <h2 class="section-title">Tech Stack</h2>
     <div class="tech-pills"><span class="tech-pill">Swift 5.0</span><span class="tech-pill">Flutter</span><span class="tech-pill">Dart</span><span class="tech-pill">iOS</span><span class="tech-pill">Android</span><span class="tech-pill">VPN Protocol</span></div>
   </div>
-</div>
-<footer>&copy; 2026 CodeMug Limited · Hong Kong</footer>
+</main>
+<footer><span class="study signoff" data-model="end" aria-hidden="true"><img loading="lazy" src="../img/studio/end.webp" alt=""></span>&copy; 2026 CodeMug Limited · Hong Kong</footer>
 </body>
 </html>

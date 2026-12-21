@@ -44,24 +44,30 @@ footer{max-width:800px;margin:0 auto;padding:2rem;text-align:center;font-size:0.
   .project-hero{padding:1.5rem 1.5rem 3rem}
 }
 </style>
+<link rel="stylesheet" href="../css/studio.css">
+<script type="module" src="../js/brew.js"></script>
 </head>
-<body>
+<body class="case-file">
+<script>document.documentElement.dataset.theme = localStorage.getItem("theme") || "light";</script>
 <a href="../index.html#work" class="back-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg> Back to All Projects</a>
-<div class="project-hero">
+<main class="project-hero">
+  <span class="study exhibit" data-model="imbert" aria-hidden="true"><img loading="lazy" src="../img/studio/imbert.webp" alt=""></span>
   
   <span class="category">Web Application</span>
   <h1>Imbert Property Management Platform</h1>
   <div class="tags"><span class="tag">Web App</span><span class="tag">Property</span><span class="tag">SEO</span><span class="tag">CMS</span></div>
   <p class="project-desc">Professional property management website for Imbert Limited, featuring responsive design that adapts across all screen sizes. Includes an integrated property viewing scheduler, inquiry system, and content management capabilities for property listings, news, and policy updates.</p>
   <div class="features">
+    <span class="study seal" data-model="check" aria-hidden="true"><img loading="lazy" src="../img/studio/check.webp" alt=""></span>
     <h2 class="section-title">Key Highlights</h2>
     <ul><li>Mobile-responsive design across all devices</li><li>Property listings with detail views</li><li>Viewing scheduler for property tours</li><li>Online inquiry and contact system</li><li>SEO optimization for search visibility</li><li>Content management for properties and news</li></ul>
   </div>
   <div class="tech-stack">
+    <span class="study seal" data-model="layers" aria-hidden="true"><img loading="lazy" src="../img/studio/layers.webp" alt=""></span>
     <h2 class="section-title">Tech Stack</h2>
     <div class="tech-pills"><span class="tech-pill">HTML</span><span class="tech-pill">CSS</span><span class="tech-pill">JavaScript</span><span class="tech-pill">SEO</span><span class="tech-pill">Responsive Design</span></div>
   </div>
-</div>
-<footer>&copy; 2026 CodeMug Limited · Hong Kong</footer>
+</main>
+<footer><span class="study signoff" data-model="end" aria-hidden="true"><img loading="lazy" src="../img/studio/end.webp" alt=""></span>&copy; 2026 CodeMug Limited · Hong Kong</footer>
 </body>
 </html>
