@@ -76,6 +76,35 @@ export function setupCareer(wake) {
     if (Math.hypot(x, y) < 0.21 || Math.hypot(x, y) > 0.46) return;
     select(Math.round((Math.atan2(x, -y) * 180) / Math.PI / 25 + 5.5), true);
   });
+  // Scrub one stop per thumb-width, with ordinary taps still selecting the studs.
+  // Let the browser claim vertical panning and pinching via touch-action.
+  const phone = matchMedia('(max-width: 900px)');
+  let swipe;
+  card.addEventListener('pointerdown', (e) => {
+    swipe = null;
+    if (!phone.matches || !e.isPrimary || e.button !== 0) return;
+    swipe = { id: e.pointerId, index: current, x: e.clientX, y: e.clientY, active: false };
+  });
+  card.addEventListener('pointermove', (e) => {
+    if (!swipe || e.pointerId !== swipe.id || !e.buttons) return;
+    const dx = swipe.x - e.clientX;
+    if (!swipe.active) {
+      if (Math.abs(dx) < 10) return;
+      if (Math.abs(dx) < Math.abs(e.clientY - swipe.y)) {
+        swipe = null;
+        return;
+      }
+      swipe.active = true;
+      card.setPointerCapture(e.pointerId);
+    }
+    const step = Math.round(dx / 32);
+    select(Math.min(rows.length - 1, Math.max(0, swipe.index + step)));
+  });
+  card.addEventListener('pointercancel', () => { swipe = null; });
+  card.addEventListener('click', (e) => {
+    if (swipe?.active && e.detail) e.stopPropagation();
+    swipe = null;
+  }, true);
   card.classList.add('ready');
   select(0);
 

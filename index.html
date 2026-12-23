@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>CodeMug — Software Studio, Hong Kong</title>
 <script>
 (function(){
@@ -479,8 +479,9 @@ footer { padding:2rem 0 3rem; text-align:center; font-size:0.78rem; color:var(--
 }
 </style>
 <link rel="stylesheet" href="css/studio.css">
+<link rel="stylesheet" href="css/phone.css" media="(max-width: 900px)">
 <noscript><style>.reveal { opacity:1; transform:none; } .theme-btn, .filter-row { display:none !important; }</style></noscript>
-<script type="module" src="js/brew.js"></script>
+<script type="module" src="js/brew.js?v=harbour"></script>
 </head>
 <body>
 
@@ -528,6 +529,7 @@ footer { padding:2rem 0 3rem; text-align:center; font-size:0.78rem; color:var(--
 
       <div class="tile brew study" data-model="mug" aria-hidden="true">
         <img src="img/brew.webp" alt="" width="900" height="600">
+        <span hidden class="brew-hint"><svg viewBox="0 0 30 12" width="28" height="12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1 6h28m-5-5 5 5-5 5M6 1 1 6l5 5"/></svg>Drag to turn · Tap to brew</span>
       </div>
 
       <div class="tile h-marquee">
@@ -840,6 +842,7 @@ footer { padding:2rem 0 3rem; text-align:center; font-size:0.78rem; color:var(--
         </span>
       </div>
       <div class="career-controls">
+        <span hidden class="scrub-hint mono" aria-hidden="true">‹ Swipe roles ›</span>
         <button type="button" aria-label="Previous role" aria-disabled="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
         <span class="career-title">DeFi perpetuals exchange</span>
         <button type="button" aria-label="Next role"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>

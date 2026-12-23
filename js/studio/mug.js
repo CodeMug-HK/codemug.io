@@ -217,13 +217,15 @@ export function makeMug(scene, { orange, cocoa, milk }) {
     return mesh(logo, curl, orange);
   });
 
-  return ({ x, y, progress, hover, age }) => {
+  return ({ x, y, progress, hover, age, phoneMug }) => {
     const intro = Math.sin(Math.PI * Math.min(age / 2.4, 1)) ** 2;
     const fold = Math.max(hover, Math.min(1, intro * 1.75));
     const scroll = progress - 0.5;
     logo.rotation.set(0.33 + y * 0.18 + scroll * 0.16, x * 0.23 + scroll * 0.2, -0.065 + x * 0.07);
-    mug.rotation.y = -0.28 + x * 0.21 + intro * 0.38;
-    mug.position.y = 0.12 * intro + 0.09 * fold;
+    // Keep the braces and steam readable as the cup turns independently under the thumb.
+    mug.rotation.y = -0.28 + x * (phoneMug ? 1.28 : 0.21) + intro * 0.38;
+    mug.position.y = 0.12 * intro + (phoneMug ? 0.17 : 0.09) * fold;
+    mug.rotation.z = phoneMug ? x * 0.13 : 0;
     shadow.material.opacity = 1 - 0.35 * fold;
     braces.forEach((b, i) => {
       b.position.x = (i ? 1 : -1) * (2.29 + 0.21 * fold);

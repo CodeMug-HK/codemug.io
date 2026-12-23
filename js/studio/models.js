@@ -1,5 +1,5 @@
 import * as T from './three.min.js';
-import { glaze, makeMug } from './mug.js';
+import { glaze, makeMug } from './mug.js?v=harbour';
 
 // One set of studio lights baked into small matcaps for the entire collection.
 const orange = glaze(['#ffb145', '#ff7219', '#e33c04', '#9c2306', '#fc6715']);

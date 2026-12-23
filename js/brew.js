@@ -1,9 +1,10 @@
-import { setupCareer } from './studio/career.js';
+import { setupCareer } from './studio/career.js?v=harbour';
 
 // Each study is real HTML with a poster. One off-DOM WebGL context draws the
 // visible studies, copied into local 2D surfaces for native clipping & scrolling.
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
 const mobile = matchMedia('(max-width: 900px), (pointer: coarse)');
+const phone = matchMedia('(max-width: 900px)');
 const limited =
   navigator.connection?.saveData || navigator.deviceMemory <= 2 || navigator.hardwareConcurrency <= 2;
 const items = new Map();
@@ -21,7 +22,10 @@ const enabled = () => !motion.matches && !document.hidden && !failed && visible.
 function stop() {
   cancelAnimationFrame(frame);
   frame = previous = 0;
-  if (motion.matches || failed) items.forEach((item) => item.el.classList.remove('live'));
+  if (motion.matches || failed) {
+    items.forEach((item) => item.el.classList.remove('live'));
+    updateMugControl();
+  }
 }
 function fallback(error) {
   failed = true;
@@ -36,7 +40,7 @@ async function load() {
     return;
   }
   canvas.addEventListener('webglcontextlost', fallback);
-  const [T, models] = await Promise.all([import('./studio/three.min.js'), import('./studio/models.js')]);
+  const [T, models] = await Promise.all([import('./studio/three.min.js'), import('./studio/models.js?v=harbour')]);
   createModel = models.createModel;
   renderer = new T.WebGLRenderer({ canvas, context: gl, alpha: true });
   renderer.setSize(mobile.matches ? 640 : 960, mobile.matches ? 480 : 820, false);
@@ -66,7 +70,9 @@ function draw(now) {
   try {
     for (const item of visible) {
       const { el } = item;
-      const r = el.getBoundingClientRect();
+      const phoneMug = phone.matches && el.dataset.model === 'mug';
+      // On phones the caption is outside the artwork. Match the poster, not the entire tile.
+      const r = (phoneMug ? el.querySelector('img') : el).getBoundingClientRect();
       if (!r.width || !r.height || r.bottom < 0 || r.top > innerHeight) continue;
       if (!item.model && performance.now() - start > 9) {
         again = true;
@@ -97,7 +103,7 @@ function draw(now) {
       const w = Math.round(r.width * dpr),
         h = Math.round(r.height * dpr);
       const resized = ctx.canvas.width !== w || ctx.canvas.height !== h;
-      const state = { progress, age };
+      const state = { progress, age, phoneMug };
       let moving = age < duration || now < item.touchUntil;
       if (el.dataset.model === 'trail') {
         const destination = Number(el.dataset.position);
@@ -127,7 +133,7 @@ function draw(now) {
         ctx.canvas.width = w;
         ctx.canvas.height = h;
       }
-      const unit = Math.min(w / model.width, h / model.height);
+      const unit = Math.min(w / model.width, h / model.height) * (phoneMug ? 0.965 : 1);
       camera.right = w / (2 * unit);
       camera.left = -camera.right;
       camera.top = h / (2 * unit);
@@ -136,17 +142,36 @@ function draw(now) {
       renderer.setViewport(0, 0, w, h);
       renderer.setScissor(0, 0, w, h);
       renderer.setScissorTest(true);
+      if (phoneMug) el.style.setProperty('--pan', `${(-6 * state.x).toFixed(1)}px`);
       model.move(state);
       renderer.render(model.scene, camera);
       ctx.clearRect(0, 0, w, h);
       ctx.drawImage(src, 0, src.height - h, w, h, 0, 0, w, h);
-      el.classList.add('live');
+      if (!el.classList.contains('live')) {
+        el.classList.add('live');
+        if (phoneMug) updateMugControl();
+      }
     }
   } catch (error) {
     return fallback(error);
   }
   if (again) wake();
   else previous = 0;
+}
+
+function updateMugControl() {
+  const mug = document.querySelector('.brew');
+  if (!mug) return;
+  const active = phone.matches && mug.classList.contains('live');
+  if (active) {
+    mug.removeAttribute('aria-hidden');
+    mug.setAttribute('role', 'button');
+    mug.setAttribute('aria-label', 'Brew a code symbol from the steam');
+    mug.tabIndex = 0;
+  } else {
+    mug.setAttribute('aria-hidden', 'true');
+    for (const attr of ['role', 'aria-label', 'tabindex']) mug.removeAttribute(attr);
+  }
 }
 
 function observe() {
@@ -177,12 +202,29 @@ function observe() {
       el.closest('.proj,.svc,.stat,.cta-side,.features,.tech-stack') ||
       el.closest('#clients .container,#stack .container') ||
       el;
+    if (el.dataset.model === 'mug') {
+      phone.addEventListener('change', updateMugControl);
+      el.addEventListener('keydown', (e) => {
+        if (phone.matches && (e.key === 'Enter' || e.key === ' ')) {
+          e.preventDefault();
+          el.click();
+        }
+      });
+      el.addEventListener('click', (e) => {
+        if (phone.matches && e.detail === 0) {
+          item.tx = 0.65;
+          item.touchUntil = performance.now() + 1050;
+          wake();
+        }
+      });
+    }
     function aim(e) {
       const r = hit.getBoundingClientRect();
       item.tx = 2 * clamp((e.clientX - r.left) / r.width) - 1;
       item.ty = 2 * clamp((e.clientY - r.top) / r.height) - 1;
-      if (e.pointerType === 'touch') item.touchUntil = performance.now() + 720;
-      else item.over = true;
+      if (e.pointerType === 'touch') {
+        item.touchUntil = performance.now() + (el.dataset.model === 'mug' && phone.matches ? 1050 : 720);
+      } else item.over = true;
       wake();
     }
     hit.addEventListener('pointerdown', aim, { passive: true });
@@ -192,7 +234,7 @@ function observe() {
       wake();
     });
     hit.addEventListener('focusin', () => {
-      item.focus = true;
+      item.focus = el.dataset.model !== 'mug';
       wake();
     });
     hit.addEventListener('focusout', () => {
