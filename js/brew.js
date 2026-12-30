@@ -40,7 +40,7 @@ async function load() {
     return;
   }
   canvas.addEventListener('webglcontextlost', fallback);
-  const [T, models] = await Promise.all([import('./studio/three.min.js'), import('./studio/models.js?v=harbour')]);
+  const [T, models] = await Promise.all([import('./studio/three.min.js'), import('./studio/models.js?v=kinetic')]);
   createModel = models.createModel;
   renderer = new T.WebGLRenderer({ canvas, context: gl, alpha: true });
   renderer.setSize(mobile.matches ? 640 : 960, mobile.matches ? 480 : 820, false);
@@ -103,8 +103,13 @@ function draw(now) {
       const w = Math.round(r.width * dpr),
         h = Math.round(r.height * dpr);
       const resized = ctx.canvas.width !== w || ctx.canvas.height !== h;
-      const state = { progress, age, phoneMug };
-      let moving = age < duration || now < item.touchUntil;
+      // A short, seamless cycle on entry. Keep playing only during interaction.
+      const cycle = model.cycle || 0;
+      const elapsed = item.elapsed + dt;
+      const playing = cycle && (target || elapsed < cycle);
+      const state = { progress, age, phoneMug, elapsed: playing ? elapsed % cycle : cycle };
+      state.phase = cycle ? Math.PI * (1 - Math.cos(Math.PI * state.elapsed / cycle)) : 0;
+      let moving = playing || age < duration || now < item.touchUntil;
       if (el.dataset.model === 'trail') {
         const destination = Number(el.dataset.position);
         const delta = destination - (item.progress ?? destination);
@@ -183,6 +188,7 @@ function observe() {
       else {
         visible.delete(item);
         item.over = false;
+        item.elapsed = 0;
         // Release offscreen backing stores. Keep shared geometries and transforms.
         if (item.ctx) {
           item.ctx.canvas.width = 0;
@@ -194,7 +200,7 @@ function observe() {
   });
   const sizes = new ResizeObserver(wake);
   for (const el of document.querySelectorAll('[data-model]')) {
-    const item = { el, x: 0, y: 0, tx: 0, ty: 0, hover: 0, age: 0, touchUntil: 0 };
+    const item = { el, x: 0, y: 0, tx: 0, ty: 0, hover: 0, age: 0, elapsed: 0, touchUntil: 0 };
     items.set(el, item);
     visibility.observe(el);
     sizes.observe(el);
@@ -249,5 +255,5 @@ function observe() {
   window.addEventListener('pageshow', wake);
 }
 setupCareer(wake);
-if (document.readyState === 'complete') observe();
-else window.addEventListener('load', observe, { once: true });
+// Module scripts run after parsing; don't block the hero on unrelated images or fonts.
+observe();

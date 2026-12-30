@@ -33,7 +33,6 @@ const shade = new T.MeshBasicMaterial({
 // each instance owns only its transforms and a short list of moving parts.
 export function createModel(name) {
   const scene = new T.Scene();
-  if (name === 'mug') return { scene, width: 6.3, height: 4.2, move: makeMug(scene, materials) };
   const root = new T.Group();
   scene.add(root);
   let width = 4.1,
@@ -174,6 +173,52 @@ export function createModel(name) {
       box(x, y + j, z + w * 0.41, w * 0.68, 0.115, 0.045, mat === cocoa ? gold : cocoa, 0.015);
   }
   switch (name) {
+    case 'mug': {
+      const brew = makeMug(scene, materials);
+      // Place the loose pieces in screen space, independent of the mug's tilt.
+      for (const side of [-1, 1]) {
+        const key = new T.Group();
+        const bean = new T.Group();
+        root.add(key, bean);
+        key.add(box(0, 0, 0, 0.62, 0.57, 0.24, side < 0 ? teal : orange, 0.1));
+        key.add(box(0, 0.015, 0.115, 0.53, 0.48, 0.09, milk, 0.07));
+        if (side < 0) {
+          for (const s of [-1, 1]) {
+            const stroke = box(-0.09, s * 0.061, 0.17, 0.18, 0.058, 0.04, cocoa);
+            stroke.rotation.z = -s * 0.75;
+            key.add(stroke);
+          }
+          key.add(box(0.115, -0.115, 0.17, 0.14, 0.055, 0.04, cocoa));
+        } else {
+          key.add(box(0, 0, 0.17, 0.31, 0.075, 0.04, cocoa));
+          key.add(box(0, 0, 0.17, 0.075, 0.31, 0.04, cocoa));
+        }
+        const seed = ball(0, 0, 0, 1, cocoa);
+        seed.scale.set(0.16, 0.24, 0.13);
+        const seam = [
+          [0, -0.23, 0.03], [0.03, -0.12, 0.11], [0, 0, 0.13],
+          [-0.03, 0.12, 0.11], [0, 0.23, 0.03],
+        ];
+        bean.add(seed, line(seam, 0.018, gold, true));
+        sparkle(side * 0.95, -side * 1.58, 0, 0.105);
+        animate.push(({ phase, x, y, hover }) => {
+          const drift = Math.sin(phase + side * 0.8);
+          key.scale.setScalar(0.88);
+          key.position.set(side * (1.51 + 0.09 * hover) - x * 0.09, -side * 1.59 + 0.055 * drift, 0);
+          key.rotation.set(0.32 + y * 0.32, side * 0.35 + x * 0.38 + 0.18 * drift, side * 0.32 + 0.18 * drift);
+          bean.position.set(side * 1.61 + x * 0.19, side * 1.41 - drift * 0.14 + y * 0.1, 0);
+          bean.rotation.set(0.2, side * phase + x, side * 0.62 + 0.38 * drift);
+        });
+      }
+      return {
+        scene, width: 6.3, height: 4.2, cycle: 4.8,
+        move(state) {
+          brew(state);
+          const turn = state.phase + state.hover + state.x;
+          for (const fn of animate) fn({ ...state, turn });
+        },
+      };
+    }
     case 'bean':
     case 'end': {
       width = name === 'end' ? 6 : 3.1;
@@ -271,6 +316,18 @@ export function createModel(name) {
       if (layers) {
         height = 5.9;
         width = 5.1;
+      }
+      if (layers) {
+        // Packets climb the two rails as the boards separate.
+        for (const s of [-1, 1]) {
+          const rail = disk(s * 1.73, 0, -s * 0.78, 0.025, 3.6, gold);
+          const packet = box(s * 1.73, 0, -s * 0.78, 0.29, 0.29, 0.29, teal);
+          animate.push(({ phase, open, turn }) => {
+            rail.scale.y = 0.66 + 0.34 * open;
+            packet.position.y = s * Math.cos(phase + turn) * 1.8 * rail.scale.y;
+            packet.rotation.set(phase, turn, phase);
+          });
+        }
       }
       const levels = layers ? [cocoa, teal, milk, orange] : [cocoa];
       levels.forEach((mat, i) => {
@@ -496,13 +553,42 @@ export function createModel(name) {
       for (const s of [-1, 1])
         for (const j of [0, 1])
           box(s * (2.54 + j * 0.23), -0.88, 0.85 + j * 0.55, 0.8, 0.06, 0.12, milk, 0.03);
+      // Waterfront observation wheel. Counter-rotate each gondola to keep it level.
+      const wheel = new T.Group();
+      root.add(wheel);
+      wheel.position.set(-2.05, 0.3, 0.57);
+      wheel.add(ring(0, 0, 0, 0.84, 0.055, milk), ball(0, 0, 0.08, 0.16, gold));
+      for (const s of [-1, 1])
+        line([[-2.05 + s * 0.45, -0.75, 0.68], [-2.05, 0.3, 0.68]], 0.065, orange);
+      for (let i = 0; i < 10; i++) {
+        const a = i * pi / 5;
+        if (i < 5) {
+          const spoke = disk(0, 0, 0, 0.023, 1.68, milk);
+          spoke.rotation.z = -a;
+          wheel.add(spoke);
+        }
+        const pod = box(0.84 * Math.sin(a), 0.84 * Math.cos(a), 0.11, 0.25, 0.21, 0.2, i % 2 ? rose : teal);
+        wheel.add(pod);
+        animate.push(() => (pod.rotation.z = -wheel.rotation.z));
+      }
+      const cloud = new T.Group();
+      root.add(cloud);
+      cloud.add(ball(0, 0, 0, 0.36, milk), ball(-0.36, -0.1, 0, 0.23, milk), ball(0.33, -0.08, 0, 0.26, milk));
       const hull = box(0, -0.62, 1.25, 1.84, 0.42, 0.65, orange, 0.2);
       const cabin = box(0, -0.22, 1.25, 1.27, 0.43, 0.59, milk);
       const window = box(0, -0.19, 1.55, 0.91, 0.16, 0.06, cocoa);
       const roof = box(0, 0.05, 1.25, 1.38, 0.13, 0.66, teal);
-      animate.push(({ progress, x }) =>
-        [hull, cabin, window, roof].forEach((o) => (o.position.x = (progress - 0.5) * 3.92 + x * 0.64)),
-      );
+      const ferry = new T.Group();
+      root.add(ferry);
+      ferry.add(hull, cabin, window, roof);
+      for (const s of [-1, 1]) ferry.add(box(s * 0.16, -0.19, 1.59, 0.045, 0.18, 0.04, milk));
+      animate.unshift(({ progress, x, phase }) => {
+        wheel.rotation.z = -phase * 0.4 - progress * 2 - x * 0.55;
+        cloud.position.set(2.45 + 0.42 * Math.sin(phase) - x * 0.3, 1.99, -1.2);
+        ferry.position.x = 0.74 + (progress - 0.5) * 2.05 + x * 0.45 + 0.6 * Math.sin(phase);
+        ferry.position.y = 0.056 * Math.sin(phase * 3);
+        ferry.rotation.z = 0.045 * Math.cos(phase * 3);
+      });
       break;
     }
     case 'trail': {
@@ -664,11 +750,13 @@ export function createModel(name) {
     scene,
     width,
     height,
+    cycle: name === 'harbour' || name === 'layers' ? 4.8 : 0,
     move(state) {
       const { progress, x, y, hover, age } = state;
       const intro = Math.max(0, 1 - age / 0.85) ** 3;
       const turn = (progress - 0.5) * 1.35 + x * 0.42 + hover * 0.22 - intro * 0.86;
-      const open = Math.max(hover, Math.sin(progress * pi) * 0.54, intro);
+      const pulse = name === 'layers' ? 0.5 - 0.5 * Math.cos(state.phase) : 0;
+      const open = Math.max(hover, Math.sin(progress * pi) * 0.54, intro, pulse);
       root.rotation.set(
         pitch + 0.19 * y + 0.1 * intro,
         yaw + turn * (name === 'harbour' ? 0.28 : 0.67),
